@@ -6,12 +6,22 @@ import DestinationCard from './components/DestinationCard';
 import PreviousTripCard from './components/PreviousTripCard';
 import SearchWithFilters from '@/components/shared/SearchWithFilters';
 import { mockDestinations } from '@/mock/destinations';
-import { mockTrips } from '@/mock/trips';
-import { TripStatus } from '@/types/models';
+import { tripService } from '@/services/tripService';
+import { TripListItem, TripStatus } from '@/types/models';
+import Skeleton from '@/components/ui/Skeleton';
 
 const ExplorePage = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
+  const [trips, setTrips] = useState<TripListItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  React.useEffect(() => {
+    tripService.getAll({ limit: 3 })
+      .then(setTrips)
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
+  }, []);
   
   const filteredDestinations = useMemo(() => {
     if (!searchValue.trim()) return mockDestinations;
@@ -22,13 +32,16 @@ const ExplorePage = () => {
   }, [searchValue]);
 
   const previousTrips = useMemo(() => {
-    let trips = mockTrips.filter(t => t.status === TripStatus.COMPLETED);
+    let completed = trips.filter(t => t.status === TripStatus.COMPLETED);
+    // If no completed trips, just show the recent ones for display purposes on Explore
+    if (completed.length === 0 && trips.length > 0) completed = trips;
+    
     if (searchValue.trim()) {
       const q = searchValue.toLowerCase();
-      trips = trips.filter(t => t.title.toLowerCase().includes(q));
+      completed = completed.filter(t => t.title.toLowerCase().includes(q));
     }
-    return trips;
-  }, [searchValue]);
+    return completed;
+  }, [searchValue, trips]);
 
   return (
     <div className="w-full pb-20">
@@ -74,16 +87,24 @@ const ExplorePage = () => {
         <section>
           <h2 className="text-2xl font-bold mb-6">Previous Trips</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {previousTrips.length > 0 ? (
+            {isLoading ? (
+              Array(3).fill(0).map((_, i) => (
+                <div key={i} className="h-48 w-full">
+                  <Skeleton variant="rect" className="w-full h-full rounded-2xl" />
+                </div>
+              ))
+            ) : previousTrips.length > 0 ? (
               previousTrips.map(trip => (
                 <PreviousTripCard 
                   key={trip.id}
-                  trip={trip}
+                  trip={trip as any}
                   onClick={() => navigate(`/trips/${trip.id}`)}
                 />
               ))
             ) : (
-              <div className="col-span-full text-center py-8 text-base-content/50">No trips found.</div>
+              <div className="col-span-full text-center py-8 text-base-content/50">
+                You haven't completed any trips yet. Plan your first adventure!
+              </div>
             )}
           </div>
         </section>

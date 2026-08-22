@@ -22,7 +22,8 @@ const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, isLoading }) 
         title: `Trip to ${destination.mainText}`,
         startDate,
         endDate,
-      });
+        destination,
+      } as any);
     }
   };
 

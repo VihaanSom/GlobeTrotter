@@ -14,7 +14,7 @@ const router = Router();
 // Autocomplete suggestions
 router.get(
   "/autocomplete",
-  authenticate,
+  // authenticate, // Temp bypass until Dev A finishes auth
   validate(autocompleteQuerySchema),
   placesController.autocomplete
 );
