@@ -21,6 +21,7 @@ const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const redirectPath = (location.state as { from?: { pathname?: string } })?.from?.pathname || '/';
 
