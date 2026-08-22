@@ -2,6 +2,7 @@ import {
   Role, TripVisibility, TripStatus,
   ActivityCategory, ExpenseCategory, SharePermission,
 } from './enums';
+export * from './enums';
 
 export interface User {
   id: string;

@@ -14,5 +14,6 @@ export interface CommunityPost {
   };
   likes: number;
   comments: number;
+  shares: number;
   postedAt: string;
 }
