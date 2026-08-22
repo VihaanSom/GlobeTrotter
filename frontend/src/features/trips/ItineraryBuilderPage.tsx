@@ -66,7 +66,7 @@ const ItineraryBuilderPage = () => {
         let realStopId = stop.id;
         if (stop.id.startsWith('stop-')) {
           const created = await stopService.create(tripId, {
-            placeId: stop.placeId,
+            googlePlaceId: stop.placeId,
             arrivalDate: stop.arrivalDate,
             departureDate: stop.departureDate,
             budget: stop.budget,
@@ -74,7 +74,6 @@ const ItineraryBuilderPage = () => {
           realStopId = created.id;
         } else {
           await stopService.update(tripId, stop.id, {
-            placeId: stop.placeId,
             arrivalDate: stop.arrivalDate,
             departureDate: stop.departureDate,
             budget: stop.budget,
@@ -111,9 +110,10 @@ const ItineraryBuilderPage = () => {
       setDeletedStops([]);
       setDeletedActivities([]);
       addToast('Itinerary saved successfully!', 'success');
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to save itinerary', err);
-      addToast('Failed to save itinerary.', 'error');
+      const msg = err.response?.data?.message || 'Failed to save itinerary.';
+      addToast(msg, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -121,13 +121,16 @@ const ItineraryBuilderPage = () => {
 
   const handleAddStop = () => {
     if (!trip) return;
+    const defaultStart = trip.startDate ? trip.startDate.split('T')[0] : new Date().toISOString().split('T')[0];
+    const defaultEnd = trip.endDate ? trip.endDate.split('T')[0] : defaultStart;
+
     const newStop = {
       id: `stop-${genId()}`,
       tripId: trip.id,
       placeId: 'new-place',
       place: { name: 'New Destination', country: '', latitude: 0, longitude: 0 },
-      arrivalDate: '2024-04-20',
-      departureDate: '2024-04-22',
+      arrivalDate: defaultStart,
+      departureDate: defaultEnd,
       sortOrder: trip.stops.length + 1,
       budget: 0,
       notes: null,
@@ -348,9 +351,10 @@ const ItineraryBuilderPage = () => {
                     readOnly 
                   />
                   <Input 
-                    label="BUDGET (USD)" 
-                    type="number"
-                    value={stop.budget ?? ''} 
+                    type="number" 
+                    label="BUDGET (INR)" 
+                    placeholder="e.g. 500" 
+                    value={stop.budget || ''} 
                     onChange={(e) => handleUpdateStopBudget(stop.id, e.target.value)} 
                   />
                 </div>

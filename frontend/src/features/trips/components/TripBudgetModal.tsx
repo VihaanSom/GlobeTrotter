@@ -166,7 +166,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
       amount: amountNum,
       date: formDate,
       stopId: formStopId ? formStopId : undefined,
-      currency: trip.currency || 'USD',
+      currency: trip.currency || 'INR',
     };
 
     try {
@@ -235,7 +235,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
             </div>
             <div>
               <h2 className="text-xl font-bold text-base-content">Trip Budget & Cost Breakdown</h2>
-              <p className="text-xs text-base-content/60">{trip.title} · Currency: {trip.currency || 'USD'}</p>
+              <p className="text-xs text-base-content/60">{trip.title} · Currency: {trip.currency || 'INR'}</p>
             </div>
           </div>
           <button
@@ -559,7 +559,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="label text-xs font-bold uppercase text-base-content/60">
-                    Amount ({trip.currency || 'USD'})
+                    Amount ({trip.currency || 'INR'})
                   </label>
                   <input
                     type="number"

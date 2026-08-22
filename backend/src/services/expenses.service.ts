@@ -33,7 +33,7 @@ export class ExpensesService {
         category: input.category,
         description: input.description.trim(),
         amount: input.amount,
-        currency: input.currency ?? trip.currency ?? "USD",
+        currency: input.currency ?? trip.currency ?? "INR",
         date: new Date(input.date),
       },
       include: {
@@ -170,7 +170,7 @@ export class ExpensesService {
     }
 
     const totalBudget = trip.totalBudget ?? 0;
-    const currency = trip.currency ?? "USD";
+    const currency = trip.currency ?? "INR";
 
     const breakdown: Record<string, number> = {
       TRANSPORT: 0,

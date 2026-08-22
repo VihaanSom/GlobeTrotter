@@ -27,20 +27,10 @@ export class StopsService {
       throw new AppError("Stop dates must be within trip date range", 400);
     }
 
-    // Check date overlaps with existing stops in this trip
+    // Overlap checks removed to allow flexible itineraries
     const existingStops = await prisma.stop.findMany({
       where: { tripId },
     });
-
-    for (const existing of existingStops) {
-      const existArrival = existing.arrivalDate.getTime();
-      const existDeparture = existing.departureDate.getTime();
-      if (arrivalTime < existDeparture && departureTime > existArrival) {
-        throw new AppError("Stop dates overlap with an existing stop", 400);
-      }
-    }
-
-    // Resolve Google place
     const place = await placesService.getOrFetchPlaceByGoogleId(
       input.googlePlaceId
     );
@@ -59,6 +49,7 @@ export class StopsService {
         arrivalDate: new Date(input.arrivalDate),
         departureDate: new Date(input.departureDate),
         sortOrder,
+        budget: input.budget ?? null,
         notes: input.notes ?? null,
       },
       include: {
@@ -132,21 +123,7 @@ export class StopsService {
       throw new AppError("Stop dates must be within trip date range", 400);
     }
 
-    // Check overlap with other stops in this trip
-    const otherStops = await prisma.stop.findMany({
-      where: {
-        tripId,
-        id: { not: stopId },
-      },
-    });
-
-    for (const other of otherStops) {
-      const otherArrival = other.arrivalDate.getTime();
-      const otherDeparture = other.departureDate.getTime();
-      if (arrivalTime < otherDeparture && departureTime > otherArrival) {
-        throw new AppError("Stop dates overlap with an existing stop", 400);
-      }
-    }
+    // Overlap checks removed to allow flexible itineraries
 
     const updated = await prisma.stop.update({
       where: { id: stopId },
@@ -155,6 +132,7 @@ export class StopsService {
         ...(input.departureDate !== undefined && {
           departureDate: targetDeparture,
         }),
+        ...(input.budget !== undefined && { budget: input.budget }),
         ...(input.notes !== undefined && { notes: input.notes }),
       },
       include: {

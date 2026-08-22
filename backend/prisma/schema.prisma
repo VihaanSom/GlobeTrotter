@@ -124,6 +124,7 @@ model Stop {
   arrivalDate   DateTime @db.Timestamptz()
   departureDate DateTime @db.Timestamptz()
   sortOrder     Int
+  budget        Float?   @db.DoublePrecision
   notes         String?
   createdAt     DateTime @default(now()) @db.Timestamptz()
   updatedAt     DateTime @updatedAt @db.Timestamptz()
