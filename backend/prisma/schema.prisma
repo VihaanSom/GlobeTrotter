@@ -1,0 +1,199 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─── Enums ───────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum TripVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum TripStatus {
+  DRAFT
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+enum ActivityCategory {
+  SIGHTSEEING
+  FOOD
+  ADVENTURE
+  CULTURE
+  NIGHTLIFE
+  SHOPPING
+  CUSTOM
+}
+
+enum ExpenseCategory {
+  TRANSPORT
+  STAY
+  FOOD
+  ACTIVITY
+  OTHER
+}
+
+enum SharePermission {
+  VIEW
+  EDIT
+}
+
+// ─── Models ──────────────────────────────────────────
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @db.VarChar(255)
+  firstName    String   @db.VarChar(50)
+  lastName     String   @db.VarChar(50)
+  avatarUrl    String?  @db.VarChar(500)
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now()) @db.Timestamptz()
+  updatedAt    DateTime @updatedAt @db.Timestamptz()
+
+  trips       Trip[]
+  tripShares  TripShare[]  @relation("SharedWithUser")
+  savedPlaces SavedPlace[]
+}
+
+model Place {
+  id               String   @id @default(uuid()) @db.Uuid
+  googlePlaceId    String   @unique
+  name             String   @db.VarChar(200)
+  formattedAddress String?  @db.VarChar(300)
+  city             String?  @db.VarChar(50)
+  country          String?  @db.VarChar(50)
+  latitude         Float    @db.DoublePrecision
+  longitude        Float    @db.DoublePrecision
+  photoRef         String?
+  types            String[]
+  rating           Float?   @db.DoublePrecision
+  priceLevel       Int?
+  cachedAt         DateTime @default(now()) @db.Timestamptz()
+
+  stops          Stop[]
+  stopActivities StopActivity[]
+  savedBy        SavedPlace[]
+
+  @@index([city])
+  @@index([country])
+}
+
+model Trip {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @db.Uuid
+  title         String         @db.VarChar(50)
+  description   String?
+  coverImageUrl String?
+  startDate     DateTime       @db.Timestamptz()
+  endDate       DateTime       @db.Timestamptz()
+  totalBudget   Float?         @db.DoublePrecision
+  currency      String         @default("INR") @db.VarChar(3)
+  visibility    TripVisibility @default(PRIVATE)
+  shareSlug     String         @unique @db.VarChar(50)
+  status        TripStatus     @default(DRAFT)
+  createdAt     DateTime       @default(now()) @db.Timestamptz()
+  updatedAt     DateTime       @updatedAt @db.Timestamptz()
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stops    Stop[]
+  expenses Expense[]
+  shares   TripShare[]
+
+  @@index([userId])
+  @@index([visibility])
+}
+
+model Stop {
+  id            String   @id @default(uuid()) @db.Uuid
+  tripId        String   @db.Uuid
+  placeId       String   @db.Uuid
+  arrivalDate   DateTime @db.Timestamptz()
+  departureDate DateTime @db.Timestamptz()
+  sortOrder     Int
+  notes         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz()
+  updatedAt     DateTime @updatedAt @db.Timestamptz()
+
+  trip           Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  place          Place          @relation(fields: [placeId], references: [id])
+  stopActivities StopActivity[]
+  expenses       Expense[]
+
+  @@index([tripId])
+}
+
+model StopActivity {
+  id            String           @id @default(uuid()) @db.Uuid
+  stopId        String           @db.Uuid
+  placeId       String?          @db.Uuid
+  name          String           @db.VarChar(50)
+  category      ActivityCategory @default(CUSTOM)
+  description   String?
+  scheduledDate DateTime         @db.Timestamptz()
+  startTime     String?          @db.VarChar(5)
+  endTime       String?          @db.VarChar(5)
+  estimatedCost Float            @default(0) @db.DoublePrecision
+  notes         String?
+
+  stop  Stop   @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  place Place? @relation(fields: [placeId], references: [id])
+
+  @@index([stopId])
+  @@index([scheduledDate])
+}
+
+model Expense {
+  id          String          @id @default(uuid()) @db.Uuid
+  tripId      String          @db.Uuid
+  stopId      String?         @db.Uuid
+  category    ExpenseCategory
+  description String
+  amount      Float           @db.DoublePrecision
+  currency    String          @default("USD") @db.VarChar(3)
+  date        DateTime        @db.Timestamptz()
+  createdAt   DateTime        @default(now()) @db.Timestamptz()
+  updatedAt   DateTime        @updatedAt @db.Timestamptz()
+
+  trip Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stop Stop? @relation(fields: [stopId], references: [id], onDelete: SetNull)
+
+  @@index([tripId])
+  @@index([category])
+}
+
+model TripShare {
+  id               String          @id @default(uuid()) @db.Uuid
+  tripId           String          @db.Uuid
+  sharedWithUserId String          @db.Uuid
+  permission       SharePermission @default(VIEW)
+  createdAt        DateTime        @default(now()) @db.Timestamptz()
+
+  trip           Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  sharedWithUser User @relation("SharedWithUser", fields: [sharedWithUserId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, sharedWithUserId])
+}
+
+model SavedPlace {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  placeId   String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz()
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place Place @relation(fields: [placeId], references: [id])
+
+  @@unique([userId, placeId])
+}

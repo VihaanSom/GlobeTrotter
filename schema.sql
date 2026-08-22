@@ -21,12 +21,12 @@ CREATE TYPE "SharePermission" AS ENUM ('VIEW', 'EDIT');
 
 -- ---- User ----
 CREATE TABLE "User" (
-    "id"            TEXT         NOT NULL DEFAULT gen_random_uuid()::text,
-    "email"         TEXT         NOT NULL,
-    "passwordHash"  TEXT         NOT NULL,
-    "firstName"     TEXT         NOT NULL,
-    "lastName"      TEXT         NOT NULL,
-    "avatarUrl"     TEXT,
+    "id"            UUID         NOT NULL DEFAULT gen_random_uuid(),
+    "email"         VARCHAR(255) NOT NULL,
+    "passwordHash"  VARCHAR(255)  NOT NULL,
+    "firstName"     VARCHAR(50)  NOT NULL,
+    "lastName"      VARCHAR(50)  NOT NULL,
+    "avatarUrl"     VARCHAR(500),
     "role"          "Role"       NOT NULL DEFAULT 'USER',
     "createdAt"     TIMESTAMPTZ  NOT NULL DEFAULT now(),
     "updatedAt"     TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -39,16 +39,17 @@ CREATE UNIQUE INDEX "User_email_key" ON "User" ("email");
 
 -- ---- Place (Google Maps Cache) ----
 CREATE TABLE "Place" (
-    "id"                TEXT         NOT NULL DEFAULT gen_random_uuid()::text,
-    "googlePlaceId"     TEXT         NOT NULL,
-    "name"              TEXT         NOT NULL,
-    "formattedAddress"  TEXT,
-    "city"              TEXT,
-    "country"           TEXT,
+    "id"                UUID             NOT NULL DEFAULT gen_random_uuid(),
+    -- Third-party ID from Google Maps: length not guaranteed by the API, so TEXT
+    "googlePlaceId"     TEXT             NOT NULL,
+    "name"              VARCHAR(200)     NOT NULL,
+    "formattedAddress"  VARCHAR(300),
+    "city"              VARCHAR(50),
+    "country"           VARCHAR(50),
     "latitude"          DOUBLE PRECISION NOT NULL,
     "longitude"         DOUBLE PRECISION NOT NULL,
     "photoRef"          TEXT,
-    "types"             TEXT[]       NOT NULL DEFAULT '{}',
+    "types"             VARCHAR(30)[]    NOT NULL DEFAULT '{}',
     "rating"            DOUBLE PRECISION,
     "priceLevel"        INTEGER,
     "cachedAt"          TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -63,17 +64,17 @@ CREATE INDEX "Place_country_idx" ON "Place" ("country");
 
 -- ---- Trip ----
 CREATE TABLE "Trip" (
-    "id"             TEXT              NOT NULL DEFAULT gen_random_uuid()::text,
-    "userId"         TEXT              NOT NULL,
-    "title"          TEXT              NOT NULL,
-    "description"    TEXT,
+    "id"             UUID              NOT NULL DEFAULT gen_random_uuid(),
+    "userId"         UUID              NOT NULL,
+    "title"          VARCHAR(50)       NOT NULL,
+    "description"    VARCHAR,
     "coverImageUrl"  TEXT,
     "startDate"      TIMESTAMPTZ       NOT NULL,
     "endDate"        TIMESTAMPTZ       NOT NULL,
     "totalBudget"    DOUBLE PRECISION,
-    "currency"       TEXT              NOT NULL DEFAULT 'INR',
+    "currency"       VARCHAR(3)        NOT NULL DEFAULT 'INR',
     "visibility"     "TripVisibility"  NOT NULL DEFAULT 'PRIVATE',
-    "shareSlug"      TEXT              NOT NULL,
+    "shareSlug"      VARCHAR(50)       NOT NULL,
     "status"         "TripStatus"      NOT NULL DEFAULT 'DRAFT',
     "createdAt"      TIMESTAMPTZ       NOT NULL DEFAULT now(),
     "updatedAt"      TIMESTAMPTZ       NOT NULL DEFAULT now(),
@@ -90,13 +91,13 @@ CREATE INDEX "Trip_visibility_idx" ON "Trip" ("visibility");
 
 -- ---- Stop ----
 CREATE TABLE "Stop" (
-    "id"             TEXT         NOT NULL DEFAULT gen_random_uuid()::text,
-    "tripId"         TEXT         NOT NULL,
-    "placeId"        TEXT         NOT NULL,
+    "id"             UUID         NOT NULL DEFAULT gen_random_uuid(),
+    "tripId"         UUID         NOT NULL,
+    "placeId"        UUID         NOT NULL,
     "arrivalDate"    TIMESTAMPTZ  NOT NULL,
     "departureDate"  TIMESTAMPTZ  NOT NULL,
     "sortOrder"      INTEGER      NOT NULL,
-    "notes"          TEXT,
+    "notes"          VARCHAR,
     "createdAt"      TIMESTAMPTZ  NOT NULL DEFAULT now(),
     "updatedAt"      TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
@@ -113,17 +114,17 @@ CREATE INDEX "Stop_tripId_idx" ON "Stop" ("tripId");
 
 -- ---- StopActivity ----
 CREATE TABLE "StopActivity" (
-    "id"             TEXT               NOT NULL DEFAULT gen_random_uuid()::text,
-    "stopId"         TEXT               NOT NULL,
-    "placeId"        TEXT,
-    "name"           TEXT               NOT NULL,
+    "id"             UUID               NOT NULL DEFAULT gen_random_uuid(),
+    "stopId"         UUID               NOT NULL,
+    "placeId"        UUID,
+    "name"           VARCHAR(50)        NOT NULL,
     "category"       "ActivityCategory" NOT NULL DEFAULT 'CUSTOM',
-    "description"    TEXT,
+    "description"    VARCHAR,
     "scheduledDate"  TIMESTAMPTZ        NOT NULL,
-    "startTime"      TEXT,
-    "endTime"        TEXT,
+    "startTime"      VARCHAR(5),
+    "endTime"        VARCHAR(5),
     "estimatedCost"  DOUBLE PRECISION   NOT NULL DEFAULT 0,
-    "notes"          TEXT,
+    "notes"          VARCHAR,
 
     CONSTRAINT "StopActivity_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "StopActivity_stopId_fkey" FOREIGN KEY ("stopId")
@@ -139,13 +140,13 @@ CREATE INDEX "StopActivity_scheduledDate_idx" ON "StopActivity" ("scheduledDate"
 
 -- ---- Expense ----
 CREATE TABLE "Expense" (
-    "id"           TEXT              NOT NULL DEFAULT gen_random_uuid()::text,
-    "tripId"       TEXT              NOT NULL,
-    "stopId"       TEXT,
+    "id"           UUID              NOT NULL DEFAULT gen_random_uuid(),
+    "tripId"       UUID              NOT NULL,
+    "stopId"       UUID,
     "category"     "ExpenseCategory" NOT NULL,
-    "description"  TEXT              NOT NULL,
+    "description"  VARCHAR           NOT NULL,
     "amount"       DOUBLE PRECISION  NOT NULL,
-    "currency"     TEXT              NOT NULL DEFAULT 'USD',
+    "currency"     VARCHAR(3)        NOT NULL DEFAULT 'USD',
     "date"         TIMESTAMPTZ       NOT NULL,
     "createdAt"    TIMESTAMPTZ       NOT NULL DEFAULT now(),
     "updatedAt"    TIMESTAMPTZ       NOT NULL DEFAULT now(),
@@ -164,9 +165,9 @@ CREATE INDEX "Expense_category_idx" ON "Expense" ("category");
 
 -- ---- TripShare ----
 CREATE TABLE "TripShare" (
-    "id"                TEXT              NOT NULL DEFAULT gen_random_uuid()::text,
-    "tripId"            TEXT              NOT NULL,
-    "sharedWithUserId"  TEXT              NOT NULL,
+    "id"                UUID              NOT NULL DEFAULT gen_random_uuid(),
+    "tripId"            UUID              NOT NULL,
+    "sharedWithUserId"  UUID              NOT NULL,
     "permission"        "SharePermission" NOT NULL DEFAULT 'VIEW',
     "createdAt"         TIMESTAMPTZ       NOT NULL DEFAULT now(),
 
@@ -183,9 +184,9 @@ CREATE UNIQUE INDEX "TripShare_tripId_sharedWithUserId_key"
 
 -- ---- SavedPlace ----
 CREATE TABLE "SavedPlace" (
-    "id"        TEXT         NOT NULL DEFAULT gen_random_uuid()::text,
-    "userId"    TEXT         NOT NULL,
-    "placeId"   TEXT         NOT NULL,
+    "id"        UUID         NOT NULL DEFAULT gen_random_uuid(),
+    "userId"    UUID         NOT NULL,
+    "placeId"   UUID         NOT NULL,
     "createdAt" TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
     CONSTRAINT "SavedPlace_pkey" PRIMARY KEY ("id"),
@@ -235,7 +236,7 @@ CREATE TRIGGER "Expense_updatedAt"
 
 INSERT INTO "User" ("id", "email", "passwordHash", "firstName", "lastName", "role")
 VALUES (
-    'admin-default-001',
+    '00000000-0000-0000-0000-000000000001',
     'admin@globetrotter.com',
     '$2b$12$LJ3m4ys3Lk0TSwHkrxNGOeQHx4RMEj8K1nF6G0OaYxRqZbXjKmWXe',
     'Admin',
