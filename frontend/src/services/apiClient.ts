@@ -1,21 +1,18 @@
 
 import axios from 'axios';
-import { useAuthStore } from '@/stores/authStore';
 
-// Create a configured axios instance for the future backend
-export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
-  timeout: 10000,
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor to attach JWT token
+// Request interceptor to add token
 apiClient.interceptors.request.use(
   (config) => {
-    const token = useAuthStore.getState().accessToken;
-    if (token) {
+    const token = localStorage.getItem('accessToken');
+    if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -23,15 +20,19 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle 401s (token refresh logic would go here)
+// Response interceptor to handle 401s
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Future: handle token refresh or logout
-      console.warn('Unauthorized access. Please log in again.');
-      useAuthStore.getState().logout();
+      // Clear tokens and optionally redirect to login
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      // In a real app, you might dispatch a logout action to Zustand here
+      window.dispatchEvent(new Event('auth:unauthorized'));
     }
     return Promise.reject(error);
   }
 );
+
+export default apiClient;

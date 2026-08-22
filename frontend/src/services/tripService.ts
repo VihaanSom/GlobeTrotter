@@ -1,28 +1,30 @@
 
-import { apiClient } from './apiClient';
-import { TripDetail, TripListItem } from '@/types/models';
-import { mockTrips, mockTokyoTripDetail } from '@/mock';
+import apiClient from './apiClient';
+import { TripListItem, TripDetail, StopWithActivities, Expense } from '@/types/models';
 
 export const tripService = {
-  getMyTrips: async (): Promise<TripListItem[]> => {
-    // Future real implementation:
-    // const response = await apiClient.get<TripListItem[]>('/trips');
-    // return response.data;
-    
-    return Promise.resolve(mockTrips);
+  getAll: async (): Promise<TripListItem[]> => {
+    const response = await apiClient.get<TripListItem[]>('/trips');
+    return response.data;
   },
 
-  getTripDetail: async (tripId: string): Promise<TripDetail> => {
-    // const response = await apiClient.get<TripDetail>(`/trips/${tripId}`);
-    // return response.data;
-    
-    return Promise.resolve(mockTokyoTripDetail);
+  getById: async (id: string): Promise<TripDetail> => {
+    const response = await apiClient.get<TripDetail>(`/trips/${id}`);
+    return response.data;
   },
 
-  createTrip: async (tripData: Partial<TripDetail>): Promise<TripDetail> => {
-    // const response = await apiClient.post<TripDetail>('/trips', tripData);
-    // return response.data;
-    
-    return Promise.resolve(mockTokyoTripDetail);
+  create: async (payload: Partial<TripDetail>): Promise<TripDetail> => {
+    const response = await apiClient.post<TripDetail>('/trips', payload);
+    return response.data;
+  },
+
+  addStop: async (tripId: string, payload: Partial<StopWithActivities>): Promise<StopWithActivities> => {
+    const response = await apiClient.post<StopWithActivities>(`/trips/${tripId}/stops`, payload);
+    return response.data;
+  },
+
+  addExpense: async (tripId: string, payload: Partial<Expense>): Promise<Expense> => {
+    const response = await apiClient.post<Expense>(`/trips/${tripId}/expenses`, payload);
+    return response.data;
   }
 };

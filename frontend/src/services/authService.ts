@@ -1,7 +1,17 @@
 
-import { apiClient } from './apiClient';
+import apiClient from './apiClient';
 import { User } from '@/types/models';
-import { mockCurrentUser } from '@/mock';
+
+interface LoginPayload {
+  email: string;
+  password?: string;
+}
+
+interface RegisterPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
 
 interface AuthResponse {
   user: User;
@@ -10,25 +20,18 @@ interface AuthResponse {
 }
 
 export const authService = {
-  login: async (credentials: any): Promise<AuthResponse> => {
-    // Future real implementation:
-    // const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
-    // return response.data;
-    
-    // Short-circuited Mock Return:
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({
-          user: mockCurrentUser,
-          accessToken: 'mock-jwt-token-12345',
-          refreshToken: 'mock-refresh-token-67890'
-        });
-      }, 800);
-    });
+  login: async (payload: LoginPayload): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/login', payload);
+    return response.data;
   },
 
-  logout: async (): Promise<void> => {
-    // await apiClient.post('/auth/logout');
-    return Promise.resolve();
+  register: async (payload: RegisterPayload): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/register', payload);
+    return response.data;
+  },
+
+  me: async (): Promise<User> => {
+    const response = await apiClient.get<User>('/auth/me');
+    return response.data;
   }
 };
