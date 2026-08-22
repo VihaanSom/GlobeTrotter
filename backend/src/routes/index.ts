@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import authRoutes from "./auth.routes";
 import userRoutes from "./users.routes";
 import tripRoutes from "./trips.routes";
+import placesRoutes from "./places.routes";
 
 const router = Router();
 
@@ -31,6 +32,8 @@ router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
 // Trip routes
 router.use("/trips", tripRoutes);
+// Places routes
+router.use("/places", placesRoutes);
 
 export default router;
 
