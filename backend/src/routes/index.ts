@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import authRoutes from "./auth.routes";
 
 const router = Router();
 
@@ -8,7 +9,7 @@ router.get("/health", async (_req: Request, res: Response) => {
   let dbStatus = "connected";
   try {
     await prisma.$queryRaw`SELECT 1`;
-  } catch (error) {
+  } catch {
     dbStatus = "disconnected";
   }
 
@@ -21,5 +22,8 @@ router.get("/health", async (_req: Request, res: Response) => {
     },
   });
 });
+
+// Auth endpoints (/api/auth)
+router.use("/auth", authRoutes);
 
 export default router;
