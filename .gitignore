@@ -1,3 +1,9 @@
+# User Files and Folders
+.agents/*
+.opencode/*
+.vscode/*
+orchestrator.config.json
+
 # Logs
 logs
 *.log
