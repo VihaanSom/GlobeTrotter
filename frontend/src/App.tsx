@@ -1,10 +1,14 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 import PublicLayout from './components/layout/PublicLayout';
 import AuthGuard from './components/layout/AuthGuard';
 import AppShell from './components/layout/AppShell';
 import AdminGuard from './components/layout/AdminGuard';
+import ToastContainer from './components/ui/ToastContainer';
+import GlobalLoader from './components/ui/GlobalLoader';
+import { useAuthStore } from './stores/authStore';
+import { useLoadingStore } from './stores/loadingStore';
 
 // Route-level code splitting: each page is its own chunk
 const LoginPage             = lazy(() => import('./features/auth/LoginPage'));
@@ -23,16 +27,37 @@ const UserProfilePage       = lazy(() => import('./features/profile/ProfilePage'
 const AdminDashboardPage    = lazy(() => import('./features/admin/AdminDashboardPage'));
 const NotFoundPage          = lazy(() => import('./features/errors/NotFoundPage'));
 
-/** Full-screen skeleton shown while a lazy chunk loads */
-const PageLoader = () => (
-  <div className="flex items-center justify-center h-screen w-full">
-    <span className="loading loading-spinner loading-lg text-primary" />
-  </div>
-);
+/** Route listener that cleans up page-transition loaders seamlessly once new route is ready */
+const RouteTransitionListener = () => {
+  const location = useLocation();
+  const hideLoader = useLoadingStore((s) => s.hideLoader);
+
+  useEffect(() => {
+    // Give browser a frame to complete DOM paint before clearing loader
+    const timer = setTimeout(() => {
+      hideLoader();
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [location.pathname, hideLoader]);
+
+  return null;
+};
+
+/** Full-screen squircle loader shown while a lazy chunk loads */
+const PageLoader = () => <GlobalLoader forceShow={true} message="Loading..." />;
 
 function App() {
+  const initializeAuth = useAuthStore((s) => s.initializeAuth);
+
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
   return (
     <BrowserRouter>
+      <RouteTransitionListener />
+      <GlobalLoader />
+      <ToastContainer />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public routes */}

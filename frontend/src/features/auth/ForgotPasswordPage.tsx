@@ -1,26 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { 
-  GlobeHemisphereWestIcon, 
-  EnvelopeSimpleIcon, 
-  KeyIcon, 
-  LockIcon, 
+import {
+  GlobeHemisphereWestIcon,
   CheckCircleIcon,
-  ArrowClockwiseIcon 
+  ArrowClockwiseIcon
 } from '@phosphor-icons/react';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import { useToastStore } from '@/stores/toastStore';
 
 type Step = 'email' | 'otp' | 'reset' | 'completed';
 
-interface ToastInfo {
-  type: 'info' | 'success' | 'error';
-  message: string;
-}
-
-const ForgotPasswordPage = () => {
+const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
+  const { info, success, error } = useToastStore();
+
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -28,15 +23,7 @@ const ForgotPasswordPage = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [countdown, setCountdown] = useState(5);
-  const [toast, setToast] = useState<ToastInfo | null>(null);
   const countdownIntervalRef = useRef<number | null>(null);
-
-  const showToast = (message: string, type: 'info' | 'success' | 'error' = 'info') => {
-    setToast({ message, type });
-    setTimeout(() => {
-      setToast(null);
-    }, 4000);
-  };
 
   // Step 1: Send OTP
   const handleSendOtp = (e: React.FormEvent) => {
@@ -47,15 +34,15 @@ const ForgotPasswordPage = () => {
     setTimeout(() => {
       setIsLoading(false);
       setStep('otp');
-      showToast(`Verification code sent to ${email}`, 'info');
-    }, 800);
+      info(`Verification code sent to ${email}`);
+    }, 600);
   };
 
   // Step 2: Verify OTP
   const handleVerifyOtp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!otp || otp.length < 4) {
-      showToast('Please enter a valid OTP code', 'error');
+      error('Please enter a valid OTP code');
       return;
     }
     setIsLoading(true);
@@ -63,19 +50,19 @@ const ForgotPasswordPage = () => {
     setTimeout(() => {
       setIsLoading(false);
       setStep('reset');
-      showToast('OTP verified successfully!', 'success');
-    }, 800);
+      success('OTP verified successfully!');
+    }, 600);
   };
 
   // Step 3: Reset Password
   const handleResetPassword = (e: React.FormEvent) => {
     e.preventDefault();
     if (!password || password.length < 8) {
-      showToast('Password must be at least 8 characters long', 'error');
+      error('Password must be at least 8 characters long');
       return;
     }
     if (password !== confirmPassword) {
-      showToast('Passwords do not match', 'error');
+      error('Passwords do not match');
       return;
     }
 
@@ -83,8 +70,8 @@ const ForgotPasswordPage = () => {
     setTimeout(() => {
       setIsLoading(false);
       setStep('completed');
-      showToast('Password changed successfully! Redirecting to login...', 'success');
-    }, 800);
+      success('Password changed successfully! Redirecting to login...');
+    }, 600);
   };
 
   // Countdown when in 'completed' step
@@ -109,37 +96,18 @@ const ForgotPasswordPage = () => {
   }, [step, navigate]);
 
   return (
-    <div className="flex-1 flex items-center justify-center p-4 relative">
-      {/* DaisyUI Toast notifications */}
-      {toast && (
-        <div className="toast toast-top toast-end z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className={`alert ${
-            toast.type === 'success' ? 'alert-success' : 
-            toast.type === 'error' ? 'alert-error' : 'alert-info'
-          } shadow-lg text-white font-medium text-sm flex items-center gap-2`}>
-            {toast.type === 'success' ? (
-              <CheckCircleIcon weight="fill" size={20} />
-            ) : toast.type === 'error' ? (
-              <LockIcon weight="fill" size={20} />
-            ) : (
-              <EnvelopeSimpleIcon weight="fill" size={20} />
-            )}
-            <span>{toast.message}</span>
-          </div>
-        </div>
-      )}
-
-      <Card className="w-full max-w-md" padding="lg">
+    <div className="flex-1 flex items-center justify-center p-4 py-8">
+      <Card className="w-full max-w-md shadow-xl border border-base-200/80 bg-base-100/95" padding="lg">
         {/* Header */}
         <div className="flex flex-col items-center gap-2 mb-6 text-center">
-          <div className="p-3 bg-primary/10 text-primary rounded-2xl">
+          <div className="p-3 bg-primary/10 text-primary rounded-2xl ring-4 ring-primary/5 transition-transform hover:scale-105 duration-200">
             <GlobeHemisphereWestIcon weight="duotone" size={44} />
           </div>
           <h1 className="text-2xl font-bold text-base-content">
             {step === 'completed' ? 'Password Reset!' : 'Reset Password'}
           </h1>
           <p className="text-xs text-base-content/60 max-w-xs">
-            {step === 'email' && 'Enter your email address and we’ll send you a verification OTP code.'}
+            {step === 'email' && "Enter your email address and we\u2019ll send you a verification OTP code."}
             {step === 'otp' && `Enter the OTP verification code sent to ${email}`}
             {step === 'reset' && 'Create a new, strong password for your GlobeTrotter account.'}
             {step === 'completed' && 'Your password has been reset successfully.'}
@@ -149,15 +117,9 @@ const ForgotPasswordPage = () => {
         {/* Step Indicator */}
         {step !== 'completed' && (
           <div className="flex items-center justify-center gap-2 mb-6">
-            <div className={`h-2 rounded-full transition-all ${
-              step === 'email' ? 'w-8 bg-primary' : 'w-2 bg-primary/30'
-            }`} />
-            <div className={`h-2 rounded-full transition-all ${
-              step === 'otp' ? 'w-8 bg-primary' : 'w-2 bg-primary/30'
-            }`} />
-            <div className={`h-2 rounded-full transition-all ${
-              step === 'reset' ? 'w-8 bg-primary' : 'w-2 bg-primary/30'
-            }`} />
+            <div className={`h-2 rounded-full transition-all ${step === 'email' ? 'w-8 bg-primary' : 'w-2 bg-primary/30'}`} />
+            <div className={`h-2 rounded-full transition-all ${step === 'otp' ? 'w-8 bg-primary' : 'w-2 bg-primary/30'}`} />
+            <div className={`h-2 rounded-full transition-all ${step === 'reset' ? 'w-8 bg-primary' : 'w-2 bg-primary/30'}`} />
           </div>
         )}
 
@@ -169,17 +131,17 @@ const ForgotPasswordPage = () => {
               type="email"
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value.trimStart())}
               required
             />
             <Button
               type="submit"
               variant="primary"
               size="lg"
-              className="w-full mt-2"
+              className="w-full mt-2 shadow-md shadow-primary/20"
               isLoading={isLoading}
             >
-              Send OTP
+              Send OTP Code
             </Button>
           </form>
         )}
@@ -190,7 +152,7 @@ const ForgotPasswordPage = () => {
             <Input
               label="VERIFICATION OTP CODE"
               type="text"
-              placeholder="Enter 6-digit OTP (e.g. 123456)"
+              placeholder="Enter 6-digit OTP"
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               maxLength={6}
@@ -200,14 +162,14 @@ const ForgotPasswordPage = () => {
               <button
                 type="button"
                 onClick={() => setStep('email')}
-                className="text-base-content/60 hover:text-primary underline"
+                className="text-base-content/60 hover:text-primary underline cursor-pointer"
               >
                 Change email
               </button>
               <button
                 type="button"
-                onClick={() => showToast(`New OTP sent to ${email}`, 'info')}
-                className="text-primary font-semibold flex items-center gap-1 hover:underline"
+                onClick={() => info(`New OTP sent to ${email}`)}
+                className="text-primary font-semibold flex items-center gap-1 hover:underline cursor-pointer"
               >
                 <ArrowClockwiseIcon size={14} /> Resend OTP
               </button>
@@ -216,7 +178,7 @@ const ForgotPasswordPage = () => {
               type="submit"
               variant="primary"
               size="lg"
-              className="w-full mt-2"
+              className="w-full mt-2 shadow-md shadow-primary/20"
               isLoading={isLoading}
             >
               Verify OTP
@@ -247,7 +209,7 @@ const ForgotPasswordPage = () => {
               type="submit"
               variant="primary"
               size="lg"
-              className="w-full mt-2"
+              className="w-full mt-2 shadow-md shadow-primary/20"
               isLoading={isLoading}
             >
               Change Password
@@ -271,7 +233,7 @@ const ForgotPasswordPage = () => {
               type="button"
               variant="primary"
               size="lg"
-              className="w-full"
+              className="w-full shadow-md shadow-primary/20"
               onClick={() => navigate('/login')}
             >
               Go to Log In

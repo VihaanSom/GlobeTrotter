@@ -13,6 +13,7 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRY: z.string().default("15m"),
   JWT_REFRESH_EXPIRY: z.string().default("7d"),
   GOOGLE_MAPS_API_KEY: z.string().default("dummy_key_for_dev"),
+  FREEIMAGE_API_KEY: z.string().min(1, "FREEIMAGE_API_KEY is required"),
   PORT: z.coerce.number().default(3001),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
 });
