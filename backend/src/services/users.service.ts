@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { placesService } from "./places.service";
 import { AppError } from "../middleware/error-handler.middleware";
 import { UpdateUserInput } from "../schemas/user.schema";
 
@@ -72,7 +73,6 @@ export class UsersService {
       throw new AppError("User not found", 404);
     }
 
-    const { placesService } = await import("./places.service");
     const place = await placesService.getOrFetchPlaceByGoogleId(googlePlaceId);
 
     const existing = await prisma.savedPlace.findUnique({
