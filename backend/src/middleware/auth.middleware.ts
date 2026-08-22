@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { Role } from "@prisma/client";
 import { verifyAccessToken } from "../lib/jwt";
 
 export function authenticate(req: Request, res: Response, next: NextFunction): void {
