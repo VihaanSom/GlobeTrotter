@@ -1,0 +1,69 @@
+import React from 'react';
+import { TripListItem } from '@/types/models';
+import Badge from '@/components/ui/Badge';
+import ProgressBar from '@/components/ui/ProgressBar';
+import Button from '@/components/ui/Button';
+
+interface TripCardProps {
+  trip: TripListItem;
+  variant: 'ongoing' | 'upcoming' | 'completed';
+  onAction?: () => void;
+  className?: string;
+}
+
+const TripCard: React.FC<TripCardProps> = ({
+  trip,
+  variant,
+  onAction,
+  className = '',
+}) => {
+  return (
+    <div className={`flex items-center gap-4 p-4 bg-base-100 border border-base-200 rounded-2xl ${className}`}>
+      <img 
+        src={trip.coverImageUrl || ''} 
+        alt={trip.title} 
+        className="w-24 h-24 rounded-xl object-cover shrink-0 bg-base-200" 
+      />
+      <div className="flex-1 flex flex-col justify-center min-w-0 py-1">
+        <div className="flex items-center gap-2 mb-1">
+          <h3 className="font-bold text-lg truncate">{trip.title}</h3>
+          {variant === 'ongoing' && <Badge variant="success" size="sm">ACTIVE</Badge>}
+          {variant === 'completed' && <Badge variant="neutral" size="sm">COMPLETED</Badge>}
+          {variant === 'upcoming' && <Badge variant="accent" size="sm">UPCOMING</Badge>}
+        </div>
+        
+        {variant === 'ongoing' && (
+          <div className="mt-2 w-full max-w-xs">
+            <ProgressBar value={45} max={100} label="Stop 2 of 4" color="success" />
+          </div>
+        )}
+        
+        {variant === 'upcoming' && (
+          <p className="text-sm text-base-content/60 mt-1">
+            {trip.startDate} - {trip.endDate} • {trip.stopCount} stops planned
+          </p>
+        )}
+        
+        {variant === 'completed' && (
+          <p className="text-sm text-base-content/60 mt-1">
+            {trip.startDate} - {trip.endDate}
+          </p>
+        )}
+      </div>
+      
+      <div className="shrink-0 flex items-center">
+        {variant === 'ongoing' && (
+          <Button variant="primary" onClick={onAction}>Track Live</Button>
+        )}
+        {variant === 'upcoming' && (
+          <Button variant="outline" onClick={onAction}>Edit Plan</Button>
+        )}
+        {variant === 'completed' && (
+          <Button variant="outline" onClick={onAction}>View Details</Button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default TripCard;
