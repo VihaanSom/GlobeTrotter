@@ -6,7 +6,8 @@ export class AppError extends Error {
   constructor(
     public message: string,
     public statusCode: number = 400,
-    public errors?: string[]
+    public errors?: string[],
+    public allowedTransitions?: string[]
   ) {
     super(message);
     this.name = "AppError";
@@ -25,9 +26,13 @@ export function errorHandler(
       success: false,
       message: err.message,
       ...(err.errors && { errors: err.errors }),
+      ...(err.allowedTransitions && {
+        allowedTransitions: err.allowedTransitions,
+      }),
     });
     return;
   }
+
 
   // Handle Zod validation errors
   if (err instanceof ZodError) {

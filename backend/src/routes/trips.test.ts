@@ -552,4 +552,255 @@ describe("Trip CRUD Endpoints (Task A2)", () => {
       expect(res.status).toBe(204);
     });
   });
+
+  describe("PATCH /api/trips/:id/status (Task B5)", () => {
+    it("should return 401 when no token is provided", async () => {
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .send({ status: "PLANNED" });
+
+      expect(res.status).toBe(401);
+    });
+
+    it("should return 403 when non-owner attempts to change status", async () => {
+      (prisma.trip.findUnique as jest.Mock).mockResolvedValue(mockTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .send({ status: "PLANNED" });
+
+      expect(res.status).toBe(403);
+    });
+
+    it("should return 400 when invalid status enum is passed", async () => {
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "INVALID_STATUS" });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it("should return 400 with allowedTransitions on invalid transition (DRAFT -> ACTIVE)", async () => {
+      const draftTrip = {
+        ...mockTrip,
+        status: "DRAFT" as const,
+        _count: { stops: 2 },
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(draftTrip) // middleware
+        .mockResolvedValueOnce(draftTrip); // service
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "ACTIVE" });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toContain("Invalid status transition from DRAFT to ACTIVE");
+      expect(res.body.allowedTransitions).toEqual(["PLANNED"]);
+    });
+
+    it("should return 400 when transitioning DRAFT -> PLANNED with 0 stops", async () => {
+      const draftTripNoStops = {
+        ...mockTrip,
+        status: "DRAFT" as const,
+        _count: { stops: 0 },
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(draftTripNoStops) // middleware
+        .mockResolvedValueOnce(draftTripNoStops); // service
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "PLANNED" });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toContain("Cannot transition from DRAFT to PLANNED without at least one stop");
+      expect(res.body.allowedTransitions).toEqual(["PLANNED"]);
+    });
+
+    it("should return 200 when transitioning DRAFT -> PLANNED with >= 1 stop", async () => {
+      const draftTripWithStops = {
+        ...mockTrip,
+        status: "DRAFT" as const,
+        _count: { stops: 2 },
+      };
+
+      const plannedTrip = {
+        id: mockTrip.id,
+        status: "PLANNED" as const,
+        updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(draftTripWithStops) // middleware
+        .mockResolvedValueOnce(draftTripWithStops); // service
+      (prisma.trip.update as jest.Mock).mockResolvedValue(plannedTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "PLANNED" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.status).toBe("PLANNED");
+      expect(prisma.trip.update).toHaveBeenCalledWith({
+        where: { id: mockTrip.id },
+        data: { status: "PLANNED" },
+        select: { id: true, status: true, updatedAt: true },
+      });
+    });
+
+    it("should return 400 when transitioning PLANNED -> ACTIVE before start date", async () => {
+      const futureDate = new Date();
+      futureDate.setDate(futureDate.getDate() + 10);
+
+      const plannedFutureTrip = {
+        ...mockTrip,
+        status: "PLANNED" as const,
+        startDate: futureDate,
+        _count: { stops: 2 },
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(plannedFutureTrip)
+        .mockResolvedValueOnce(plannedFutureTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "ACTIVE" });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toContain("Cannot activate trip before its start date");
+      expect(res.body.allowedTransitions).toEqual(["ACTIVE", "DRAFT"]);
+    });
+
+    it("should return 200 when transitioning PLANNED -> ACTIVE when start date <= today", async () => {
+      const pastDate = new Date();
+      pastDate.setDate(pastDate.getDate() - 1);
+
+      const plannedPastTrip = {
+        ...mockTrip,
+        status: "PLANNED" as const,
+        startDate: pastDate,
+        _count: { stops: 2 },
+      };
+
+      const activeTrip = {
+        id: mockTrip.id,
+        status: "ACTIVE" as const,
+        updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(plannedPastTrip)
+        .mockResolvedValueOnce(plannedPastTrip);
+      (prisma.trip.update as jest.Mock).mockResolvedValue(activeTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "ACTIVE" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.status).toBe("ACTIVE");
+    });
+
+    it("should return 200 when transitioning ACTIVE -> COMPLETED", async () => {
+      const activeTrip = {
+        ...mockTrip,
+        status: "ACTIVE" as const,
+        _count: { stops: 2 },
+      };
+
+      const completedTrip = {
+        id: mockTrip.id,
+        status: "COMPLETED" as const,
+        updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(activeTrip)
+        .mockResolvedValueOnce(activeTrip);
+      (prisma.trip.update as jest.Mock).mockResolvedValue(completedTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "COMPLETED" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.status).toBe("COMPLETED");
+    });
+
+    it("should return 200 when transitioning COMPLETED -> PLANNED", async () => {
+      const completedTrip = {
+        ...mockTrip,
+        status: "COMPLETED" as const,
+        _count: { stops: 2 },
+      };
+
+      const plannedTrip = {
+        id: mockTrip.id,
+        status: "PLANNED" as const,
+        updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(completedTrip)
+        .mockResolvedValueOnce(completedTrip);
+      (prisma.trip.update as jest.Mock).mockResolvedValue(plannedTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "PLANNED" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.status).toBe("PLANNED");
+    });
+
+    it("should return 200 when transitioning any status -> DRAFT", async () => {
+      const plannedTrip = {
+        ...mockTrip,
+        status: "PLANNED" as const,
+        _count: { stops: 2 },
+      };
+
+      const draftTrip = {
+        id: mockTrip.id,
+        status: "DRAFT" as const,
+        updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(plannedTrip)
+        .mockResolvedValueOnce(plannedTrip);
+      (prisma.trip.update as jest.Mock).mockResolvedValue(draftTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/status`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ status: "DRAFT" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.status).toBe("DRAFT");
+    });
+  });
 });
+

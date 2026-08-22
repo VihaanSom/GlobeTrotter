@@ -5,6 +5,7 @@ import { validate } from "../middleware/validate.middleware";
 import {
   createTripSchema,
   updateTripSchema,
+  updateTripStatusSchema,
   listTripsQuerySchema,
 } from "../schemas/trip.schema";
 import * as tripsController from "../controllers/trips.controller";
@@ -32,7 +33,10 @@ router.get(
 );
 
 // Mount sharing, stops & activities routes
+// Mount sharing routes
 router.use("/", sharingRoutes);
+
+// Mount stops routes under trip
 router.use("/", stopsRoutes);
 router.use("/", stopActivitiesRoutes);
 
@@ -42,6 +46,15 @@ router.get(
   authenticate,
   requireTripAccess("VIEW"),
   tripsController.getById
+);
+
+// Update trip status (owner only)
+router.patch(
+  "/:id/status",
+  authenticate,
+  requireTripAccess("OWNER"),
+  validate(updateTripStatusSchema),
+  tripsController.updateStatus
 );
 
 // Update trip visibility (owner only)

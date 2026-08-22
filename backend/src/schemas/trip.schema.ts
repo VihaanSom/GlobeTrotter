@@ -159,6 +159,22 @@ export const tripIdParamSchema = z.object({
   }),
 });
 
+export const updateTripStatusSchema = z.object({
+  params: z.object({
+    id: z.string().trim().min(1, "Trip ID is required"),
+  }),
+  body: z.object({
+    status: z.enum(["DRAFT", "PLANNED", "ACTIVE", "COMPLETED"], {
+      errorMap: () => ({
+        message: "Status must be DRAFT, PLANNED, ACTIVE, or COMPLETED",
+      }),
+    }),
+  }),
+});
+
+
 export type CreateTripInput = z.infer<typeof createTripSchema>["body"];
 export type UpdateTripInput = z.infer<typeof updateTripSchema>["body"];
+export type UpdateTripStatusInput = z.infer<typeof updateTripStatusSchema>["body"];
 export type ListTripsQuery = z.infer<typeof listTripsQuerySchema>["query"];
+
