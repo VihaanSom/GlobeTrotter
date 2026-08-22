@@ -62,6 +62,95 @@ export class UsersService {
       where: { id: userId },
     });
   }
+
+  async savePlace(userId: string, googlePlaceId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
+
+    const { placesService } = await import("./places.service");
+    const place = await placesService.getOrFetchPlaceByGoogleId(googlePlaceId);
+
+    const existing = await prisma.savedPlace.findUnique({
+      where: {
+        userId_placeId: {
+          userId,
+          placeId: place.id,
+        },
+      },
+    });
+
+    if (existing) {
+      throw new AppError("Place already saved", 409);
+    }
+
+    const savedPlace = await prisma.savedPlace.create({
+      data: {
+        userId,
+        placeId: place.id,
+      },
+      include: {
+        place: true,
+      },
+    });
+
+    return savedPlace;
+  }
+
+  async getSavedPlaces(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
+
+    const savedPlaces = await prisma.savedPlace.findMany({
+      where: { userId },
+      include: {
+        place: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return savedPlaces;
+  }
+
+  async deleteSavedPlace(userId: string, placeIdOrSavedPlaceId: string): Promise<void> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
+
+    const saved = await prisma.savedPlace.findFirst({
+      where: {
+        userId,
+        OR: [
+          { placeId: placeIdOrSavedPlaceId },
+          { id: placeIdOrSavedPlaceId },
+        ],
+      },
+    });
+
+    if (!saved) {
+      throw new AppError("Saved place not found", 404);
+    }
+
+    await prisma.savedPlace.delete({
+      where: { id: saved.id },
+    });
+  }
 }
 
 export const usersService = new UsersService();
+
