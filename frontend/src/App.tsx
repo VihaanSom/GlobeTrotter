@@ -11,12 +11,12 @@ import SharedTripPage from './features/shared/SharedTripPage';
 import ExplorePage from './features/explore/ExplorePage';
 import TripListingPage from './features/trips/TripListingPage';
 import CreateTripPage from './features/trips/CreateTripPage';
-import ItineraryBuilderPage from './features/itinerary/ItineraryBuilderPage';
-import ItineraryViewPage from './features/itinerary-view/ItineraryViewPage';
+import ItineraryBuilderPage from './features/trips/ItineraryBuilderPage';
+import ItineraryViewPage from './features/trips/ItineraryViewPage';
 import CalendarViewPage from './features/calendar/CalendarViewPage';
 import CommunityFeedPage from './features/community/CommunityFeedPage';
 import SearchResultsPage from './features/search/SearchResultsPage';
-import UserProfilePage from './features/profile/UserProfilePage';
+import UserProfilePage from './features/profile/ProfilePage';
 import AdminDashboardPage from './features/admin/AdminDashboardPage';
 import NotFoundPage from './features/errors/NotFoundPage';
 
