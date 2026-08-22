@@ -13,6 +13,9 @@
     "db:seed": "tsx prisma/seed.ts",
     "test": "jest --passWithNoTests"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "dependencies": {
     "@googlemaps/google-maps-services-js": "^3.4.0",
     "@prisma/client": "6.19.3",
