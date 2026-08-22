@@ -1,0 +1,55 @@
+import { Router } from "express";
+import { authenticate } from "../middleware/auth.middleware";
+import { requireTripAccess } from "../middleware/trip-access.middleware";
+import { validate } from "../middleware/validate.middleware";
+import {
+  createTripSchema,
+  updateTripSchema,
+  listTripsQuerySchema,
+} from "../schemas/trip.schema";
+import * as tripsController from "../controllers/trips.controller";
+
+const router = Router();
+
+// Create trip
+router.post(
+  "/",
+  authenticate,
+  validate(createTripSchema),
+  tripsController.create
+);
+
+// List user's trips
+router.get(
+  "/",
+  authenticate,
+  validate(listTripsQuerySchema),
+  tripsController.list
+);
+
+// Get single trip with stops, activities, expenses
+router.get(
+  "/:id",
+  authenticate,
+  requireTripAccess("VIEW"),
+  tripsController.getById
+);
+
+// Update trip
+router.patch(
+  "/:id",
+  authenticate,
+  requireTripAccess("EDIT"),
+  validate(updateTripSchema),
+  tripsController.update
+);
+
+// Delete trip (owner only)
+router.delete(
+  "/:id",
+  authenticate,
+  requireTripAccess("OWNER"),
+  tripsController.deleteTrip
+);
+
+export default router;
