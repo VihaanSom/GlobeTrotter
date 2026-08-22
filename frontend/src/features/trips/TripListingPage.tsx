@@ -108,6 +108,7 @@ export const TripListingPage: React.FC = () => {
       trip={trip} 
       variant={variant}
       onAction={() => handleTripAction(trip.id, variant === 'completed' ? '' : '/itinerary')}
+      onView={() => handleTripAction(trip.id, '')}
       onDelete={(e) => { e.stopPropagation(); setTripToDelete(trip.id); }}
     />
   );

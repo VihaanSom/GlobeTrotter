@@ -10,6 +10,7 @@ interface TripCardProps {
   trip: TripListItem;
   variant: 'ongoing' | 'upcoming' | 'completed';
   onAction?: () => void;
+  onView?: () => void;
   onDelete?: (e: React.MouseEvent) => void;
   className?: string;
 }
@@ -18,6 +19,7 @@ const TripCard: React.FC<TripCardProps> = ({
   trip,
   variant,
   onAction,
+  onView,
   onDelete,
   className = '',
 }) => {
@@ -64,6 +66,9 @@ const TripCard: React.FC<TripCardProps> = ({
           >
             <TrashIcon size={20} />
           </button>
+        )}
+        {onView && variant !== 'completed' && (
+          <Button variant="secondary" onClick={onView}>View</Button>
         )}
         {variant === 'ongoing' && (
           <Button variant="primary" onClick={onAction}>Track Live</Button>
