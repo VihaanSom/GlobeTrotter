@@ -169,7 +169,6 @@ export class ExpensesService {
       throw new AppError("Trip not found", 404);
     }
 
-    const totalBudget = trip.totalBudget ?? 0;
     const currency = trip.currency ?? "INR";
 
     const breakdown: Record<string, number> = {
@@ -199,7 +198,19 @@ export class ExpensesService {
     }
 
     let totalActivitiesCost = 0;
+    let totalStopsBudget = 0;
     for (const stop of trip.stops) {
+      if (stop.budget) {
+        totalStopsBudget += stop.budget;
+        breakdown.OTHER += stop.budget;
+
+        const dateStr = stop.arrivalDate.toISOString().split("T")[0];
+        if (!dayMap.has(dateStr)) {
+          dayMap.set(dateStr, { activities: 0, expenses: 0 });
+        }
+        dayMap.get(dateStr)!.expenses += stop.budget; // Count stop budget as an expense for the day
+      }
+
       for (const act of stop.stopActivities) {
         totalActivitiesCost += act.estimatedCost;
         breakdown.ACTIVITY += act.estimatedCost;
@@ -212,7 +223,13 @@ export class ExpensesService {
       }
     }
 
-    const totalEstimatedCost = totalExpensesAmount + totalActivitiesCost;
+    const totalEstimatedCost = totalExpensesAmount + totalActivitiesCost + totalStopsBudget;
+
+    let totalBudget = trip.totalBudget ?? 0;
+    if (totalBudget === 0) {
+      totalBudget = totalStopsBudget;
+    }
+
     const isOverBudget =
       totalBudget > 0 ? totalEstimatedCost > totalBudget : false;
     const overBudgetAmount =
