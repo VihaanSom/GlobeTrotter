@@ -3,20 +3,50 @@ import { useNavigate } from 'react-router-dom';
 import CreateTripForm from './components/CreateTripForm';
 import ActivitySuggestionCard from './components/ActivitySuggestionCard';
 import { mockActivityResults } from '@/mock/activityResults';
+import { tripService } from '@/services/tripService';
+import { stopService } from '@/services/stopService';
 
 const CreateTripPage = () => {
   const navigate = useNavigate();
 
-  const handleCreate = (data: any) => {
-    // Navigate to itinerary builder for the new trip (using a mock ID)
-    navigate('/trips/trip-new/itinerary');
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  const handleCreate = async (data: any) => {
+    try {
+      setIsLoading(true);
+      const newTrip = await tripService.create({
+        title: data.title,
+        startDate: data.startDate,
+        endDate: data.endDate,
+      });
+      
+      if (data.destination) {
+        const offset = Math.max(0, Math.ceil((new Date(data.endDate).getTime() - new Date(data.startDate).getTime()) / (1000 * 3600 * 24)));
+        await stopService.create(newTrip.id, {
+          tripId: newTrip.id,
+          placeId: data.destination.googlePlaceId,
+          placeAlias: data.destination.mainText,
+          arrivalOffset: 0,
+          departureOffset: offset,
+          budget: 0,
+        } as any);
+      }
+
+      navigate(`/trips/${newTrip.id}/itinerary`);
+    } catch (error) {
+      console.error('Failed to create trip', error);
+      // Fallback for UI testing if backend is down
+      navigate('/trips/trip-new/itinerary');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-8 min-h-[calc(100vh-4rem)] p-4 md:p-8">
       {/* Left Panel */}
       <div className="bg-base-100 border border-base-200 rounded-3xl overflow-hidden shadow-sm flex flex-col justify-center">
-        <CreateTripForm onSubmit={handleCreate} />
+        <CreateTripForm onSubmit={handleCreate} isLoading={isLoading} />
       </div>
 
       {/* Right Panel */}

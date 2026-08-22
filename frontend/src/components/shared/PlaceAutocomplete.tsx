@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MagnifyingGlassIcon, MapPinIcon } from '@phosphor-icons/react';
 import { PlacePrediction } from '@/types/models';
+import { placesService } from '@/services/placesService';
 
 interface PlaceAutocompleteProps {
   value: string;
@@ -48,29 +49,16 @@ const PlaceAutocomplete: React.FC<PlaceAutocompleteProps> = ({
     let cancelled = false;
 
     const fetchPredictions = async () => {
-      setIsLoading(true);
-      // Mock delay — replace with AbortController-aware fetch in production
-      await new Promise(r => setTimeout(r, 400));
-
-      if (cancelled) return; // discard out-of-order responses
-
-      // Mock data
-      setPredictions([
-        {
-          googlePlaceId: '1',
-          description: `${value} City Center`,
-          mainText: `${value}`,
-          secondaryText: 'City Center, Country'
-        },
-        {
-          googlePlaceId: '2',
-          description: `${value} International Airport`,
-          mainText: `${value} Airport`,
-          secondaryText: 'Terminal 1'
-        }
-      ]);
-      setIsOpen(true);
-      setIsLoading(false);
+      try {
+        const results = await placesService.autocomplete(value, types);
+        if (cancelled) return;
+        setPredictions(results);
+        setIsOpen(true);
+      } catch (error) {
+        console.error('Autocomplete fetch error:', error);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
     };
 
     const timeoutId = setTimeout(fetchPredictions, 300);
