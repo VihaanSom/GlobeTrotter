@@ -3,6 +3,9 @@ import PlaceAutocomplete from '@/components/shared/PlaceAutocomplete';
 import Button from '@/components/ui/Button';
 import { PlacePrediction } from '@/types/models';
 import { CreateTripRequest } from '@/types/api';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { format } from 'date-fns';
 
 interface CreateTripFormProps {
   onSubmit: (data: CreateTripRequest) => void;
@@ -12,16 +15,16 @@ interface CreateTripFormProps {
 const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, isLoading }) => {
   const [destination, setDestination] = useState<PlacePrediction | null>(null);
   const [searchValue, setSearchValue] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (destination && startDate && endDate) {
       onSubmit({
         title: `Trip to ${destination.mainText}`,
-        startDate,
-        endDate,
+        startDate: format(startDate, 'yyyy-MM-dd'),
+        endDate: format(endDate, 'yyyy-MM-dd'),
         destination,
       } as any);
     }
@@ -50,11 +53,15 @@ const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, isLoading }) 
           <label className="label">
             <span className="label-text font-semibold uppercase text-xs tracking-wider">Start Date</span>
           </label>
-          <input 
-            type="date" 
+          <DatePicker
+            selected={startDate}
+            onChange={(date: Date | null) => setStartDate(date)}
+            selectsStart
+            startDate={startDate ?? undefined}
+            endDate={endDate ?? undefined}
+            placeholderText="Select start date"
             className="input input-bordered w-full rounded-xl"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
+            dateFormat="MMM d, yyyy"
             required
           />
         </div>
@@ -62,13 +69,17 @@ const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, isLoading }) 
           <label className="label">
             <span className="label-text font-semibold uppercase text-xs tracking-wider">End Date</span>
           </label>
-          <input 
-            type="date" 
+          <DatePicker
+            selected={endDate}
+            onChange={(date: Date | null) => setEndDate(date)}
+            selectsEnd
+            startDate={startDate ?? undefined}
+            endDate={endDate ?? undefined}
+            minDate={startDate ?? undefined}
+            placeholderText="Select end date"
             className="input input-bordered w-full rounded-xl"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
+            dateFormat="MMM d, yyyy"
             required
-            min={startDate}
           />
         </div>
       </div>

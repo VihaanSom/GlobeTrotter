@@ -6,6 +6,7 @@ import { TripStatus, TripListItem } from '@/types/models';
 import { tripService } from '@/services/tripService';
 import Skeleton from '@/components/ui/Skeleton';
 import Button from '@/components/ui/Button';
+import Modal from '@/components/ui/Modal';
 import { TrashIcon } from '@phosphor-icons/react';
 
 export const TripListingPage: React.FC = () => {
@@ -17,6 +18,7 @@ export const TripListingPage: React.FC = () => {
   
   const [trips, setTrips] = useState<TripListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [tripToDelete, setTripToDelete] = useState<string | null>(null);
 
   const fetchTrips = async () => {
     setIsLoading(true);
@@ -34,15 +36,14 @@ export const TripListingPage: React.FC = () => {
     fetchTrips();
   }, []);
 
-  const handleDeleteTrip = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (confirm('Are you sure you want to delete this trip?')) {
-      try {
-        await tripService.deleteTrip(id);
-        fetchTrips();
-      } catch (err) {
-        console.error('Failed to delete trip', err);
-      }
+  const confirmDeleteTrip = async () => {
+    if (!tripToDelete) return;
+    try {
+      await tripService.deleteTrip(tripToDelete);
+      fetchTrips();
+      setTripToDelete(null);
+    } catch (err) {
+      console.error('Failed to delete trip', err);
     }
   };
 
@@ -66,7 +67,7 @@ export const TripListingPage: React.FC = () => {
         return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
       }
       if (sortBy === 'date-asc') {
-        return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+        return new Date(a.startDate).getTime() - new Date(a.startDate).getTime();
       }
       if (sortBy === 'title-asc') {
         return a.title.localeCompare(b.title);
@@ -102,20 +103,13 @@ export const TripListingPage: React.FC = () => {
   };
 
   const renderTripCard = (trip: TripListItem, variant: 'ongoing' | 'upcoming' | 'completed') => (
-    <div key={trip.id} className="relative group">
-      <TripCard 
-        trip={trip} 
-        variant={variant}
-        onAction={() => handleTripAction(trip.id, variant === 'completed' ? '' : '/itinerary')}
-      />
-      <button 
-        onClick={(e) => handleDeleteTrip(trip.id, e)}
-        className="absolute top-4 right-4 p-2 bg-base-100 rounded-full shadow-md text-error opacity-0 group-hover:opacity-100 transition-opacity"
-        title="Delete Trip"
-      >
-        <TrashIcon size={20} />
-      </button>
-    </div>
+    <TripCard 
+      key={trip.id}
+      trip={trip} 
+      variant={variant}
+      onAction={() => handleTripAction(trip.id, variant === 'completed' ? '' : '/itinerary')}
+      onDelete={(e) => { e.stopPropagation(); setTripToDelete(trip.id); }}
+    />
   );
 
   return (
@@ -214,6 +208,18 @@ export const TripListingPage: React.FC = () => {
           )}
         </>
       )}
+
+      <Modal 
+        isOpen={!!tripToDelete} 
+        onClose={() => setTripToDelete(null)}
+        title="Delete Trip"
+      >
+        <p className="py-4">Are you sure you want to delete this trip? This action cannot be undone.</p>
+        <div className="flex justify-end gap-2 mt-4">
+          <Button variant="ghost" onClick={() => setTripToDelete(null)}>Cancel</Button>
+          <Button variant="primary" className="bg-error hover:bg-error/90 text-error-content border-none" onClick={confirmDeleteTrip}>Delete</Button>
+        </div>
+      </Modal>
     </div>
   );
 };

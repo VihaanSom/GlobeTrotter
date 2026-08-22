@@ -4,11 +4,13 @@ import Badge from '@/components/ui/Badge';
 import ProgressBar from '@/components/ui/ProgressBar';
 import Button from '@/components/ui/Button';
 import ImageWithFallback from '@/components/ui/ImageWithFallback';
+import { Trash as TrashIcon } from '@phosphor-icons/react';
 
 interface TripCardProps {
   trip: TripListItem;
   variant: 'ongoing' | 'upcoming' | 'completed';
   onAction?: () => void;
+  onDelete?: (e: React.MouseEvent) => void;
   className?: string;
 }
 
@@ -16,10 +18,11 @@ const TripCard: React.FC<TripCardProps> = ({
   trip,
   variant,
   onAction,
+  onDelete,
   className = '',
 }) => {
   return (
-    <div className={`flex items-center gap-4 p-4 bg-base-100 border border-base-200 rounded-2xl ${className}`}>
+    <div className={`flex items-center gap-4 p-4 bg-base-100 border border-base-200 rounded-2xl group ${className}`}>
       <ImageWithFallback 
         src={trip.coverImageUrl || ''} 
         alt={trip.title} 
@@ -52,7 +55,16 @@ const TripCard: React.FC<TripCardProps> = ({
         )}
       </div>
       
-      <div className="shrink-0 flex items-center">
+      <div className="shrink-0 flex items-center gap-2">
+        {onDelete && (
+          <button
+            onClick={onDelete}
+            className="p-2 text-base-content/40 hover:text-error hover:bg-error/10 rounded-xl transition-colors opacity-0 group-hover:opacity-100"
+            title="Delete Trip"
+          >
+            <TrashIcon size={20} />
+          </button>
+        )}
         {variant === 'ongoing' && (
           <Button variant="primary" onClick={onAction}>Track Live</Button>
         )}

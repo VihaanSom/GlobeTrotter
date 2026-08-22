@@ -21,15 +21,11 @@ const CreateTripPage = () => {
       });
       
       if (data.destination) {
-        const offset = Math.max(0, Math.ceil((new Date(data.endDate).getTime() - new Date(data.startDate).getTime()) / (1000 * 3600 * 24)));
         await stopService.create(newTrip.id, {
-          tripId: newTrip.id,
-          placeId: data.destination.googlePlaceId,
-          placeAlias: data.destination.mainText,
-          arrivalOffset: 0,
-          departureOffset: offset,
-          budget: 0,
-        } as any);
+          googlePlaceId: data.destination.googlePlaceId,
+          arrivalDate: data.startDate,
+          departureDate: data.endDate,
+        });
       }
 
       navigate(`/trips/${newTrip.id}/itinerary`);
