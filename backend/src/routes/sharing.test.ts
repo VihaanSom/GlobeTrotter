@@ -5,9 +5,10 @@ import { signAccessToken } from "../lib/jwt";
 import { SharePermission } from "@prisma/client";
 
 // Mock prisma
-jest.mock("../lib/prisma", () => ({
-  prisma: {
+jest.mock("../lib/prisma", () => {
+  const mockPrisma: any = {
     $queryRaw: jest.fn(),
+    $transaction: jest.fn((callback: (tx: any) => any) => callback(mockPrisma)),
     user: {
       findUnique: jest.fn(),
       update: jest.fn(),
@@ -29,10 +30,17 @@ jest.mock("../lib/prisma", () => ({
       create: jest.fn(),
       delete: jest.fn(),
     },
-  },
-}));
+    stop: {
+      create: jest.fn(),
+    },
+    stopActivity: {
+      createMany: jest.fn(),
+    },
+  };
+  return { prisma: mockPrisma };
+});
 
-describe("Trip Sharing Endpoints (Task B3)", () => {
+describe("Trip Sharing & Public Sharing Endpoints (Task B3 & B4)", () => {
   const ownerUser = {
     id: "11111111-1111-1111-1111-111111111111",
     email: "owner@example.com",
@@ -78,8 +86,39 @@ describe("Trip Sharing Endpoints (Task B3)", () => {
     shareSlug: "xK9f2m",
     status: "DRAFT" as const,
     shares: [] as any[],
+    stops: [] as any[],
+    expenses: [] as any[],
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+  };
+
+  const mockPublicTrip = {
+    ...mockTrip,
+    visibility: "PUBLIC" as const,
+    stops: [
+      {
+        id: "stop1111-1111-1111-1111-111111111111",
+        placeId: "place111-1111-1111-1111-111111111111",
+        arrivalDate: new Date("2026-10-01T00:00:00.000Z"),
+        departureDate: new Date("2026-10-04T00:00:00.000Z"),
+        sortOrder: 0,
+        notes: "Pink City!",
+        stopActivities: [
+          {
+            id: "act11111-1111-1111-1111-111111111111",
+            placeId: null,
+            name: "Amber Fort Visit",
+            category: "SIGHTSEEING" as const,
+            description: "Visit ancient fort",
+            scheduledDate: new Date("2026-10-01T00:00:00.000Z"),
+            startTime: "09:00",
+            endTime: "12:00",
+            estimatedCost: 500,
+            notes: null,
+          },
+        ],
+      },
+    ],
   };
 
   const mockShare = {
@@ -374,6 +413,163 @@ describe("Trip Sharing Endpoints (Task B3)", () => {
         limit: 10,
         total: 1,
       });
+    });
+  });
+
+  describe("PATCH /api/trips/:id/visibility (Task B4)", () => {
+    it("should return 401 when unauthenticated", async () => {
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/visibility`)
+        .send({ visibility: "PUBLIC" });
+
+      expect(res.status).toBe(401);
+    });
+
+    it("should return 403 when non-owner attempts to update visibility", async () => {
+      (prisma.trip.findUnique as jest.Mock).mockResolvedValue(mockTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/visibility`)
+        .set("Authorization", `Bearer ${strangerToken}`)
+        .send({ visibility: "PUBLIC" });
+
+      expect(res.status).toBe(403);
+    });
+
+    it("should return 400 when invalid visibility value is provided", async () => {
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/visibility`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ visibility: "INVALID_VISIBILITY" });
+
+      expect(res.status).toBe(400);
+    });
+
+    it("should return 200 and update visibility to PUBLIC", async () => {
+      const updatedTrip = {
+        ...mockTrip,
+        visibility: "PUBLIC" as const,
+      };
+
+      (prisma.trip.findUnique as jest.Mock).mockResolvedValue(mockTrip);
+      (prisma.trip.update as jest.Mock).mockResolvedValue(updatedTrip);
+
+      const res = await request(app)
+        .patch(`/api/trips/${mockTrip.id}/visibility`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({ visibility: "PUBLIC" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.visibility).toBe("PUBLIC");
+      expect(prisma.trip.update).toHaveBeenCalledWith({
+        where: { id: mockTrip.id },
+        data: { visibility: "PUBLIC" },
+      });
+    });
+  });
+
+  describe("GET /api/shared/:slug (Task B4)", () => {
+    it("should return 200 with full trip details for a PUBLIC trip without authentication", async () => {
+      (prisma.trip.findUnique as jest.Mock).mockResolvedValue(mockPublicTrip);
+
+      const res = await request(app).get(`/api/shared/${mockPublicTrip.shareSlug}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.id).toBe(mockPublicTrip.id);
+      expect(res.body.data.visibility).toBe("PUBLIC");
+      expect(res.body.data.stops).toHaveLength(1);
+      expect(res.body.data.stops[0].stopActivities).toHaveLength(1);
+      expect(prisma.trip.findUnique).toHaveBeenCalledWith({
+        where: { shareSlug: mockPublicTrip.shareSlug },
+        include: expect.any(Object),
+      });
+    });
+
+    it("should return 404 if the trip is PRIVATE", async () => {
+      (prisma.trip.findUnique as jest.Mock).mockResolvedValue(mockTrip); // PRIVATE trip
+
+      const res = await request(app).get(`/api/shared/${mockTrip.shareSlug}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBe("Trip not found or is private");
+    });
+
+    it("should return 404 if the slug does not exist", async () => {
+      (prisma.trip.findUnique as jest.Mock).mockResolvedValue(null);
+
+      const res = await request(app).get("/api/shared/nonexistent-slug");
+
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBe("Trip not found or is private");
+    });
+  });
+
+  describe("POST /api/shared/:slug/copy (Task B4)", () => {
+    it("should return 401 when unauthenticated", async () => {
+      const res = await request(app).post(
+        `/api/shared/${mockPublicTrip.shareSlug}/copy`
+      );
+
+      expect(res.status).toBe(401);
+    });
+
+    it("should return 404 when copying a PRIVATE trip", async () => {
+      (prisma.trip.findUnique as jest.Mock).mockResolvedValue(mockTrip); // PRIVATE
+
+      const res = await request(app)
+        .post(`/api/shared/${mockTrip.shareSlug}/copy`)
+        .set("Authorization", `Bearer ${recipientToken}`);
+
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBe("Trip not found or is private");
+    });
+
+    it("should deep clone a PUBLIC trip and return 201 Created", async () => {
+      const newClonedTrip = {
+        ...mockPublicTrip,
+        id: "newcloned-1111-1111-1111-111111111111",
+        userId: recipientUser.id,
+        visibility: "PRIVATE" as const,
+        shareSlug: "newSlug123",
+        status: "DRAFT" as const,
+        stops: [
+          {
+            ...mockPublicTrip.stops[0],
+            id: "newstop1-1111-1111-1111-111111111111",
+            tripId: "newcloned-1111-1111-1111-111111111111",
+            stopActivities: [
+              {
+                ...mockPublicTrip.stops[0].stopActivities[0],
+                id: "newact11-1111-1111-1111-111111111111",
+                stopId: "newstop1-1111-1111-1111-111111111111",
+              },
+            ],
+          },
+        ],
+      };
+
+      (prisma.trip.findUnique as jest.Mock)
+        .mockResolvedValueOnce(mockPublicTrip) // source lookup
+        .mockResolvedValueOnce(null) // slug collision check
+        .mockResolvedValueOnce(newClonedTrip); // cloned trip return
+
+      (prisma.trip.create as jest.Mock).mockResolvedValue(newClonedTrip);
+      (prisma.stop.create as jest.Mock).mockResolvedValue(newClonedTrip.stops[0]);
+      (prisma.stopActivity.createMany as jest.Mock).mockResolvedValue({ count: 1 });
+
+      const res = await request(app)
+        .post(`/api/shared/${mockPublicTrip.shareSlug}/copy`)
+        .set("Authorization", `Bearer ${recipientToken}`);
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.id).toBe(newClonedTrip.id);
+      expect(res.body.data.userId).toBe(recipientUser.id);
+      expect(res.body.data.visibility).toBe("PRIVATE");
+      expect(res.body.data.status).toBe("DRAFT");
+      expect(res.body.data.stops).toHaveLength(1);
     });
   });
 });

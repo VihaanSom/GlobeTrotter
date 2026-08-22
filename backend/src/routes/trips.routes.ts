@@ -9,6 +9,7 @@ import {
 } from "../schemas/trip.schema";
 import * as tripsController from "../controllers/trips.controller";
 import sharingRoutes from "./sharing.routes";
+import { updateTripVisibilitySchema } from "../schemas/sharing.schema";
 
 const router = Router();
 
@@ -39,6 +40,15 @@ router.get(
   tripsController.getById
 );
 
+// Update trip visibility (owner only)
+router.patch(
+  "/:id/visibility",
+  authenticate,
+  requireTripAccess("OWNER"),
+  validate(updateTripVisibilitySchema),
+  tripsController.updateVisibility
+);
+
 // Update trip
 router.patch(
   "/:id",
@@ -55,6 +65,7 @@ router.delete(
   requireTripAccess("OWNER"),
   tripsController.deleteTrip
 );
+
 
 export default router;
 

@@ -207,6 +207,24 @@ export class TripsService {
       where: { id: tripId },
     });
   }
+
+  async updateVisibility(tripId: string, visibility: "PRIVATE" | "PUBLIC") {
+    const existing = await prisma.trip.findUnique({
+      where: { id: tripId },
+    });
+
+    if (!existing) {
+      throw new AppError("Trip not found", 404);
+    }
+
+    const updatedTrip = await prisma.trip.update({
+      where: { id: tripId },
+      data: { visibility },
+    });
+
+    return updatedTrip;
+  }
 }
 
 export const tripsService = new TripsService();
+
