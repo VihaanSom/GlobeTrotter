@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import userRoutes from "./users.routes";
 
 const router = Router();
 
@@ -22,4 +23,8 @@ router.get("/health", async (_req: Request, res: Response) => {
   });
 });
 
+// User routes
+router.use("/users", userRoutes);
+
 export default router;
+
