@@ -33,9 +33,15 @@ const Avatar: React.FC<AvatarProps> = ({
   };
 
   return (
-    <div className={`relative inline-block ${className}`}>
+    <div 
+      className={`relative inline-block ${showUploadOverlay ? 'cursor-pointer group' : ''} ${className}`}
+      onClick={showUploadOverlay ? onUpload : undefined}
+      role={showUploadOverlay ? 'button' : undefined}
+      tabIndex={showUploadOverlay ? 0 : undefined}
+      onKeyDown={showUploadOverlay ? (e) => (e.key === 'Enter' || e.key === ' ') && onUpload?.() : undefined}
+    >
       <div className={`avatar placeholder ${sizeMap[size]}`}>
-        <div className="bg-neutral text-neutral-content rounded-full w-full h-full border-2 border-base-100 flex items-center justify-center">
+        <div className="bg-neutral text-neutral-content rounded-full w-full h-full border-2 border-base-100 flex items-center justify-center overflow-hidden shadow-sm transition-transform group-hover:scale-[1.02]">
           {src ? (
             <img src={src} alt={alt} className="w-full h-full object-cover" />
           ) : (
@@ -45,10 +51,15 @@ const Avatar: React.FC<AvatarProps> = ({
       </div>
       {showUploadOverlay && (
         <button
-          onClick={onUpload}
-          className="absolute bottom-0 right-0 p-1.5 bg-primary text-primary-content rounded-full border-2 border-base-100 hover:bg-primary-focus cursor-pointer"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onUpload?.();
+          }}
+          aria-label="Upload profile picture"
+          className="absolute bottom-0 right-0 p-2 bg-primary text-primary-content rounded-full border-2 border-base-100 hover:bg-primary-focus cursor-pointer shadow-md transition-all group-hover:scale-110"
         >
-          <CameraIcon weight="duotone" size={14} />
+          <CameraIcon weight="bold" size={16} />
         </button>
       )}
     </div>

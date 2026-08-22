@@ -1,4 +1,3 @@
-
 import apiClient from './apiClient';
 import { User } from '@/types/models';
 
@@ -7,10 +6,12 @@ interface LoginPayload {
   password?: string;
 }
 
-interface RegisterPayload {
+interface SignupPayload {
   firstName: string;
   lastName: string;
   email: string;
+  password?: string;
+  avatarUrl?: string;
 }
 
 interface AuthResponse {
@@ -25,9 +26,13 @@ export const authService = {
     return response.data;
   },
 
-  register: async (payload: RegisterPayload): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>('/auth/register', payload);
+  signup: async (payload: SignupPayload): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/signup', payload);
     return response.data;
+  },
+
+  register: async (payload: SignupPayload): Promise<AuthResponse> => {
+    return authService.signup(payload);
   },
 
   me: async (): Promise<User> => {
