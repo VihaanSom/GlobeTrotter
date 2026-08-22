@@ -16,6 +16,12 @@ export const placesService = {
     return response.data.data;
   },
 
+  searchPlaces: async (q: string): Promise<Place[]> => {
+    const params = new URLSearchParams({ q });
+    const response = await apiClient.get<ApiResponse<Place[]>>(`/places/search?${params.toString()}`);
+    return response.data.data;
+  },
+
   getPlaceDetails: async (googlePlaceId: string): Promise<Place> => {
     const response = await apiClient.get<ApiResponse<Place>>(`/places/${googlePlaceId}`);
     return response.data.data;

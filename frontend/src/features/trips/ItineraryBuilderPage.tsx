@@ -7,6 +7,8 @@ import Badge from '@/components/ui/Badge';
 import Modal from '@/components/ui/Modal';
 import PlaceAutocomplete from '@/components/shared/PlaceAutocomplete';
 import { ActivityCategory, PlacePrediction, TripDetail } from '@/types/models';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import { tripService } from '@/services/tripService';
 import { stopService } from '@/services/stopService';
 import { activityService } from '@/services/activityService';
@@ -14,6 +16,21 @@ import { useToastStore } from '@/stores/toastStore';
 
 // Helper for generating local IDs
 const genId = () => Math.random().toString(36).substring(2, 9);
+
+const getDatesInRange = (startDateStr: string, endDateStr: string) => {
+  const dates = [];
+  const start = new Date(startDateStr);
+  const end = new Date(endDateStr);
+  start.setHours(0, 0, 0, 0);
+  end.setHours(0, 0, 0, 0);
+
+  let current = new Date(start);
+  while (current <= end) {
+    dates.push(new Date(current));
+    current.setDate(current.getDate() + 1);
+  }
+  return dates;
+};
 
 const ItineraryBuilderPage = () => {
   const { tripId } = useParams<{ tripId: string }>();
@@ -196,6 +213,20 @@ const ItineraryBuilderPage = () => {
     }) : null);
   };
 
+  const handleUpdateStopDate = (stopId: string, date: Date | null) => {
+    setTrip((prev: any) => prev ? ({
+      ...prev,
+      stops: prev.stops.map((s: any) => {
+        if (s.id !== stopId) return s;
+        return {
+          ...s,
+          arrivalDate: date ? date.toISOString() : s.arrivalDate,
+          departureDate: date ? date.toISOString() : s.departureDate,
+        };
+      })
+    }) : null);
+  };
+
   const handleAddActivity = (stopId: string) => {
     const newActivity = {
       id: `act-${genId()}`,
@@ -345,11 +376,21 @@ const ItineraryBuilderPage = () => {
                       types="(cities)"
                     />
                   </div>
-                  <Input 
-                    label="DATE RANGE" 
-                    value={`${stop.arrivalDate?.split('T')[0] || ''} to ${stop.departureDate?.split('T')[0] || ''}`} 
-                    readOnly 
-                  />
+                  <div className="form-control w-full gap-2">
+                    <label className="label py-0">
+                      <span className="label-text font-semibold uppercase text-xs tracking-wider">Date</span>
+                    </label>
+                    <DatePicker
+                      selected={stop.arrivalDate ? new Date(stop.arrivalDate) : undefined}
+                      onChange={(date) => handleUpdateStopDate(stop.id, date as Date | null)}
+                      minDate={trip.startDate ? new Date(trip.startDate) : undefined}
+                      maxDate={trip.endDate ? new Date(trip.endDate) : undefined}
+                      highlightDates={trip.startDate && trip.endDate ? [{ "trip-range-date": getDatesInRange(trip.startDate, trip.endDate) }] : []}
+                      dateFormat="MMM d, yyyy"
+                      className="input input-bordered w-full rounded-xl text-sm"
+                      placeholderText="Select date"
+                    />
+                  </div>
                   <Input 
                     type="number" 
                     label="BUDGET (INR)" 
@@ -399,11 +440,19 @@ const ItineraryBuilderPage = () => {
                           />
                         </div>
                         <div className="flex gap-2 w-full lg:w-auto mt-2 lg:mt-0">
-                          <input 
-                            type="time"
-                            value={act.startTime || ''}
-                            onChange={(e) => handleUpdateActivity(stop.id, act.id, 'startTime', e.target.value)}
+                          <DatePicker
+                            selected={act.startTime ? new Date(`1970-01-01T${act.startTime}:00`) : null}
+                            onChange={(date) => {
+                              const timeString = date ? `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}` : '';
+                              handleUpdateActivity(stop.id, act.id, 'startTime', timeString);
+                            }}
+                            showTimeSelect
+                            showTimeSelectOnly
+                            timeIntervals={15}
+                            timeCaption="Time"
+                            dateFormat="h:mm aa"
                             className="input input-sm input-bordered w-32"
+                            placeholderText="--:--"
                           />
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50 text-sm">$</span>
