@@ -355,7 +355,7 @@ export const ItineraryViewPage: React.FC = () => {
                       {act.estimatedCost > 0 && (
                         <div className="pt-1 flex items-center gap-1 text-xs font-bold text-emerald-600">
                           <CurrencyDollarIcon size={14} />
-                          Est. Cost: {trip.currency || '$'}{act.estimatedCost.toLocaleString()}
+                          Est. Cost: {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{act.estimatedCost.toLocaleString()}
                         </div>
                       )}
                     </div>
@@ -404,7 +404,7 @@ export const ItineraryViewPage: React.FC = () => {
                           {act.description && <p className="text-xs text-base-content/60 line-clamp-1">{act.description}</p>}
                           {act.estimatedCost > 0 && (
                             <span className="text-xs font-bold text-emerald-600 mt-1">
-                              {trip.currency || '$'}{act.estimatedCost.toLocaleString()}
+                              {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{act.estimatedCost.toLocaleString()}
                             </span>
                           )}
                         </div>
@@ -462,7 +462,7 @@ export const ItineraryViewPage: React.FC = () => {
                           </div>
                           {act.estimatedCost > 0 && (
                             <span className="font-bold text-xs text-emerald-600">
-                              {trip.currency || '$'}{act.estimatedCost.toLocaleString()}
+                              {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{act.estimatedCost.toLocaleString()}
                             </span>
                           )}
                         </div>
@@ -483,7 +483,7 @@ export const ItineraryViewPage: React.FC = () => {
               Trip Budget Overview
             </span>
             <div className="text-3xl font-black">
-              {trip.currency || '$'}{totalBudget.toLocaleString()}
+              {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{totalBudget.toLocaleString()}
             </div>
             <p className="text-xs text-primary-content/70">
               Allocated spend & live expenses breakdown
@@ -516,7 +516,7 @@ export const ItineraryViewPage: React.FC = () => {
                         {cat}
                       </span>
                       <span className="font-extrabold text-base-content">
-                        {trip.currency || '$'}{amount.toLocaleString()}
+                        {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{amount.toLocaleString()}
                       </span>
                     </div>
                     <ProgressBar
@@ -535,14 +535,14 @@ export const ItineraryViewPage: React.FC = () => {
             <div className="flex justify-between text-xs">
               <span className="text-base-content/60">Total Estimated & Spent</span>
               <span className="font-bold text-base-content">
-                {trip.currency || '$'}{totalEstimatedCost.toLocaleString()}
+                {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{totalEstimatedCost.toLocaleString()}
               </span>
             </div>
 
             <div className="flex justify-between text-xs">
               <span className="text-base-content/60">Budget Limit</span>
               <span className="font-bold text-base-content">
-                {trip.currency || '$'}{totalBudget.toLocaleString()}
+                {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{totalBudget.toLocaleString()}
               </span>
             </div>
 
@@ -553,14 +553,14 @@ export const ItineraryViewPage: React.FC = () => {
                   isOverBudget ? 'text-error' : 'text-success'
                 }`}
               >
-                {isOverBudget ? '-' : '+'}{trip.currency || '$'}{Math.abs(remaining).toLocaleString()}
+                {isOverBudget ? '-' : '+'}{trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{Math.abs(remaining).toLocaleString()}
               </span>
             </div>
 
             {isOverBudget && (
               <div className="p-3 bg-error/10 border border-error/20 rounded-xl text-error text-xs font-semibold flex items-center gap-2 mt-1">
                 <WarningCircleIcon size={18} weight="fill" className="shrink-0" />
-                <span>Estimated costs exceed set budget by {trip.currency || '$'}{Math.abs(remaining).toLocaleString()}.</span>
+                <span>Estimated costs exceed set budget by {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{Math.abs(remaining).toLocaleString()}.</span>
               </div>
             )}
           </div>

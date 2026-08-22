@@ -5,7 +5,7 @@ export const mockActivityResults = [
     title: 'Oludeniz Tandem Paragliding Experience',
     location: 'Fethiye, Turkey',
     rating: 4.9,
-    priceRange: '$120 - $150',
+    priceRange: '₹3,500 - ₹5,000',
     description: 'Soar like a bird over the famous Blue Lagoon in Oludeniz. This tandem flight offers breathtaking panoramic views of the Mediterranean coastline and the rugged Babadağ mountain.'
   },
   {
@@ -14,7 +14,7 @@ export const mockActivityResults = [
     title: 'Interlaken Alpine Paragliding',
     location: 'Interlaken, Switzerland',
     rating: 4.8,
-    priceRange: '$180 - $220',
+    priceRange: '₹7,500 - ₹9,500',
     description: 'Experience the Swiss Alps from above. Take off from Beatenberg and glide over the crystal clear lakes of Thun and Brienz, surrounded by majestic snow-capped peaks.'
   },
   {
@@ -23,7 +23,7 @@ export const mockActivityResults = [
     title: 'Tenerife Coast Paragliding Flight',
     location: 'Tenerife, Spain',
     rating: 4.7,
-    priceRange: '$90 - $110',
+    priceRange: '₹4,000 - ₹5,500',
     description: 'Enjoy a scenic flight over the volcanic landscapes and beautiful coastline of southern Tenerife. Perfect for beginners and families.'
   },
   {
@@ -32,7 +32,7 @@ export const mockActivityResults = [
     title: 'Queenstown Extreme Paragliding',
     location: 'Queenstown, New Zealand',
     rating: 5.0,
-    priceRange: '$160 - $200',
+    priceRange: '₹8,000 - ₹10,000',
     description: 'Launch from Coronet Peak and take in the spectacular views of the Wakatipu basin in the adventure capital of the world.'
   },
   {
@@ -41,7 +41,7 @@ export const mockActivityResults = [
     title: 'Pokhara Sarangkot Flight',
     location: 'Pokhara, Nepal',
     rating: 4.8,
-    priceRange: '$80 - $100',
+    priceRange: '₹3,000 - ₹4,500',
     description: 'Fly alongside eagles with incredible views of the Annapurna mountain range and Phewa Lake below you.'
   },
   {
@@ -50,7 +50,7 @@ export const mockActivityResults = [
     title: 'Rio de Janeiro Pedra Bonita Flight',
     location: 'Rio de Janeiro, Brazil',
     rating: 4.9,
-    priceRange: '$130 - $160',
+    priceRange: '₹5,500 - ₹7,000',
     description: 'Take off from the Tijuca National Park and land on the beautiful São Conrado beach, passing over lush rainforests and dramatic mountains.'
   },
   {
@@ -59,7 +59,7 @@ export const mockActivityResults = [
     title: 'San Diego Coastal Glide',
     location: 'San Diego, USA',
     rating: 4.6,
-    priceRange: '$150 - $180',
+    priceRange: '₹6,000 - ₹8,000',
     description: 'Experience motorless flight along the picturesque cliffs of Torrey Pines. A peaceful glide with views of the Pacific Ocean and local wildlife.'
   }
 ];

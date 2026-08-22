@@ -3,7 +3,6 @@ import ProfileHeader from './components/ProfileHeader';
 import EditProfileModal from './components/EditProfileModal';
 import DeleteAccountModal from './components/DeleteAccountModal';
 import SavedPlacesSection from './components/SavedPlacesSection';
-import PreferencesSection from './components/PreferencesSection';
 import PreplannedTripCard from './components/PreplannedTripCard';
 import { useAuthStore } from '@/stores/authStore';
 import { userService } from '@/services/userService';
@@ -79,11 +78,12 @@ const ProfilePage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-10 max-w-screen-xl mx-auto px-4 md:px-8 py-8">
-      {/* Profile Header */}
+      {/* Profile Header with Edit Profile & Delete Account Buttons */}
       <ProfileHeader
         user={user}
         savedPlacesCount={savedPlaces.length}
         onEditProfile={() => setIsEditModalOpen(true)}
+        onDeleteAccount={() => setIsDeleteModalOpen(true)}
       />
 
       {/* Saved Places */}
@@ -116,9 +116,6 @@ const ProfilePage: React.FC = () => {
           ))}
         </div>
       </section>
-
-      {/* Settings & Preferences */}
-      <PreferencesSection onOpenDeleteAccount={() => setIsDeleteModalOpen(true)} />
 
       {/* Modals */}
       {isEditModalOpen && (

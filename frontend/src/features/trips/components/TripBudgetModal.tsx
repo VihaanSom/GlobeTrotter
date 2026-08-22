@@ -346,7 +346,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
                           </div>
                           <div className="text-right">
                             <span className="font-bold text-sm text-base-content">
-                              {trip.currency || '$'}{amount.toLocaleString()}
+                              {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{amount.toLocaleString()}
                             </span>
                             <span className="text-xs text-base-content/50 ml-2">({percentage}%)</span>
                           </div>
@@ -375,7 +375,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
                           ))}
                         </Pie>
                         <RechartsTooltip
-                          formatter={(val: any) => [`${trip.currency || '$'}${Number(val).toLocaleString()}`, 'Cost']}
+                          formatter={(val: any) => [`${trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}${Number(val).toLocaleString()}`, 'Cost']}
                         />
                       </PieChart>
                     </ResponsiveContainer>
@@ -397,7 +397,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
                         <XAxis dataKey="date" stroke="#888888" fontSize={12} />
                         <YAxis stroke="#888888" fontSize={12} />
                         <RechartsTooltip
-                          formatter={(val: any) => [`${trip.currency || '$'}${Number(val).toLocaleString()}`]}
+                          formatter={(val: any) => [`${trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}${Number(val).toLocaleString()}`]}
                         />
                         <Bar dataKey="Activities" fill="#10B981" radius={[4, 4, 0, 0]} stackId="a" />
                         <Bar dataKey="Expenses" fill="#3B82F6" radius={[4, 4, 0, 0]} stackId="a" />
@@ -492,7 +492,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
 
                       <div className="flex items-center gap-4">
                         <span className="font-extrabold text-base text-base-content">
-                          {exp.currency || '$'}{exp.amount.toLocaleString()}
+                          {exp.currency === 'USD' ? '₹' : (exp.currency || '₹')}{exp.amount.toLocaleString()}
                         </span>
                         <div className="flex items-center gap-1">
                           <button

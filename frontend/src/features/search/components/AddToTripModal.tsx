@@ -84,18 +84,23 @@ const AddToTripModal: React.FC<AddToTripModalProps> = ({ isOpen, onClose, place 
 
       if (!targetStop) {
         // Create a new stop with the trip's dates
-        targetStop = await stopService.create(selectedTripId, {
+        const newStop = await stopService.create(selectedTripId, {
           googlePlaceId: place.googlePlaceId,
           arrivalDate: selectedTripDetails.startDate.split('T')[0],
           departureDate: selectedTripDetails.endDate.split('T')[0],
         });
+        targetStop = { ...newStop, stopActivities: [] };
+      }
+
+      if (!targetStop) {
+        throw new Error('Could not create or find a stop for this place');
       }
 
       await activityService.create(selectedTripId, targetStop.id, {
         name: place.name,
         googlePlaceId: place.googlePlaceId,
         category: ActivityCategory.CUSTOM,
-        scheduledDate: targetStop.arrivalDate.split('T')[0],
+        scheduledDate: targetStop.arrivalDate ? targetStop.arrivalDate.split('T')[0] : selectedTripDetails.startDate.split('T')[0],
         estimatedCost: 0,
       });
       toast.success(`${place.name} added to your itinerary!`);

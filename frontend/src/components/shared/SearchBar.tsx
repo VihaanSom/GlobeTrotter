@@ -17,15 +17,17 @@ const SearchBar: React.FC<SearchBarProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`flex items-center gap-2 bg-base-100 border border-base-200 rounded-full px-4 py-2 ${className}`}>
-      <MagnifyingGlassIcon weight="duotone" size={20} className="text-base-content/50" />
+    <div
+      className={`flex items-center gap-3 bg-base-100 border border-base-200 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20 rounded-full px-5 py-3 shadow-sm transition-all ${className}`}
+    >
+      <MagnifyingGlassIcon weight="bold" size={20} className="text-primary shrink-0" />
       <input
         type="text"
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && onSearch && onSearch()}
-        className="bg-transparent outline-none w-full text-sm placeholder:text-base-content/40"
+        className="bg-transparent border-none outline-none focus:outline-none focus:ring-0 focus:border-none focus:shadow-none w-full text-sm text-base-content placeholder:text-base-content/40"
       />
     </div>
   );

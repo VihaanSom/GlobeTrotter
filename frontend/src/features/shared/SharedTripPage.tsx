@@ -223,7 +223,7 @@ export const SharedTripPage: React.FC = () => {
               <div className="bg-base-100/80 backdrop-blur-md border border-base-200/60 rounded-2xl p-3 flex flex-col">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-base-content/50">Est. Budget</span>
                 <span className="text-lg font-black text-emerald-600">
-                  {trip.currency || '$'}{(trip.totalBudget || 0).toLocaleString()}
+                  {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{(trip.totalBudget || 0).toLocaleString()}
                 </span>
               </div>
               <div className="bg-base-100/80 backdrop-blur-md border border-base-200/60 rounded-2xl p-3 flex flex-col">
@@ -314,7 +314,7 @@ export const SharedTripPage: React.FC = () => {
                           </span>
                           {act.estimatedCost > 0 && (
                             <span className="font-bold text-emerald-600">
-                              {trip.currency || '$'}{act.estimatedCost.toLocaleString()}
+                              {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{act.estimatedCost.toLocaleString()}
                             </span>
                           )}
                         </div>

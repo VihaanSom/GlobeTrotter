@@ -382,7 +382,7 @@ const ItineraryBuilderPage = () => {
                     </label>
                     <DatePicker
                       selected={stop.arrivalDate ? new Date(stop.arrivalDate) : undefined}
-                      onChange={(date) => handleUpdateStopDate(stop.id, date as Date | null)}
+                      onChange={(date: Date | null) => handleUpdateStopDate(stop.id, date)}
                       minDate={trip.startDate ? new Date(trip.startDate) : undefined}
                       maxDate={trip.endDate ? new Date(trip.endDate) : undefined}
                       highlightDates={trip.startDate && trip.endDate ? [{ "trip-range-date": getDatesInRange(trip.startDate, trip.endDate) }] : []}
@@ -442,7 +442,7 @@ const ItineraryBuilderPage = () => {
                         <div className="flex gap-2 w-full lg:w-auto mt-2 lg:mt-0">
                           <DatePicker
                             selected={act.startTime ? new Date(`1970-01-01T${act.startTime}:00`) : null}
-                            onChange={(date) => {
+                            onChange={(date: Date | null) => {
                               const timeString = date ? `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}` : '';
                               handleUpdateActivity(stop.id, act.id, 'startTime', timeString);
                             }}

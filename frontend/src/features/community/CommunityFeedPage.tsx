@@ -156,14 +156,9 @@ export const CommunityFeedPage: React.FC = () => {
                     <Avatar src={trip.user?.avatarUrl} alt={authorName} size="sm" />
                     <div>
                       <span className="font-bold text-sm text-base-content">{authorName}</span>
-                      <p className="text-xs text-base-content/50">Shared a public itinerary</p>
+                      <p className="text-xs text-base-content/50">Shared an itinerary</p>
                     </div>
                   </div>
-
-                  <span className="badge badge-success badge-sm text-white font-bold gap-1">
-                    <GlobeHemisphereWestIcon size={12} weight="bold" />
-                    Public
-                  </span>
                 </div>
 
                 {/* Trip Card Body (Clickable) */}
@@ -185,7 +180,7 @@ export const CommunityFeedPage: React.FC = () => {
                       </span>
                       {trip.totalBudget && trip.totalBudget > 0 ? (
                         <span className="bg-emerald-600/90 backdrop-blur-md px-2.5 py-1 rounded-lg font-bold">
-                          {trip.currency || '$'}{trip.totalBudget.toLocaleString()}
+                          {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{trip.totalBudget.toLocaleString()}
                         </span>
                       ) : null}
                     </div>

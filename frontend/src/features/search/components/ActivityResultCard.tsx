@@ -7,7 +7,7 @@ interface ActivityResultCardProps {
   imageUrl: string;
   title: string;
   location: string;
-  rating: number;
+  rating?: number;
   priceRange: string;
   description: string;
   onAddToTrip: () => void;
@@ -18,7 +18,7 @@ const ActivityResultCard: React.FC<ActivityResultCardProps> = ({
   imageUrl,
   title,
   location,
-  rating,
+  rating = 0,
   priceRange,
   description,
   onAddToTrip,

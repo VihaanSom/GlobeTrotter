@@ -76,7 +76,7 @@ const SearchResultsPage = () => {
                 key={place.id}
                 title={place.name}
                 location={place.formattedAddress || place.country || 'Unknown Location'}
-                rating={place.rating}
+                rating={place.rating ?? undefined}
                 priceRange={place.priceLevel != null ? '$'.repeat(place.priceLevel) : ''}
                 description={place.types.join(', ').replace(/_/g, ' ')}
                 imageUrl={place.photoRef ? `/api/places/photo?photoRef=${place.photoRef}&maxWidth=400` : ''}

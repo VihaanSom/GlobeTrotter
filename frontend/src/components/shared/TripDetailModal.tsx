@@ -234,7 +234,7 @@ export const TripDetailModal: React.FC<TripDetailModalProps> = ({
                     Estimated Trip Total
                   </span>
                   <div className="text-2xl font-black text-emerald-600">
-                    {trip.currency || '$'}{(trip.totalBudget || 0).toLocaleString()}
+                    {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{(trip.totalBudget || 0).toLocaleString()}
                   </div>
                 </div>
 
@@ -257,7 +257,7 @@ export const TripDetailModal: React.FC<TripDetailModalProps> = ({
                             <span className="truncate text-base-content/80">{exp.description}</span>
                           </div>
                           <span className="font-bold text-base-content shrink-0 ml-2">
-                            {exp.currency || '$'}{exp.amount.toLocaleString()}
+                            {exp.currency === 'USD' ? '₹' : (exp.currency || '₹')}{exp.amount.toLocaleString()}
                           </span>
                         </div>
                       ))}

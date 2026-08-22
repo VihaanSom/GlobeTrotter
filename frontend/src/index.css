@@ -52,11 +52,10 @@
   }
 }
 
-/* ——— Input Focus & Stability (No jarring bounce or scale shifts) ——— */
+/* ——— Input Focus & Stability (Targets DaisyUI form controls, preserving clean unstyled inputs) ——— */
 .input,
-input,
-select,
-textarea {
+.select,
+.textarea {
   transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
   transform: none !important;
   scale: 1 !important;
@@ -64,9 +63,8 @@ textarea {
 
 .input:focus,
 .input:focus-within,
-input:focus,
-select:focus,
-textarea:focus {
+.select:focus,
+.textarea:focus {
   transform: none !important;
   scale: 1 !important;
   outline: none !important;
@@ -74,8 +72,7 @@ textarea:focus {
   border-color: var(--color-primary) !important;
 }
 
-.input:active,
-input:active {
+.input:active {
   transform: none !important;
   scale: 1 !important;
 }
@@ -203,51 +200,4 @@ input[type="number"] {
 .react-datepicker-popper[data-placement^=top] .react-datepicker__triangle {
   fill: var(--color-base-100) !important;
   color: var(--color-base-100) !important;
-}
-
-/* Custom Highlight for Trip Range */
-.react-datepicker__day.trip-range-date {
-  background-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
-  color: var(--color-primary);
-  font-weight: 700;
-  border-radius: 50%;
-}
-.react-datepicker__day.trip-range-date:hover {
-  background-color: color-mix(in srgb, var(--color-primary) 60%, transparent) !important;
-}
-.react-datepicker__day.trip-range-date.react-datepicker__day--selected {
-  background-color: var(--color-primary) !important;
-  color: var(--color-primary-content) !important;
-}
-
-/* Time Picker Overrides */
-.react-datepicker__time-container {
-  border-left: 1px solid var(--color-base-200) !important;
-  background-color: var(--color-base-100) !important;
-}
-.react-datepicker__time {
-  background-color: var(--color-base-100) !important;
-  color: var(--color-base-content) !important;
-}
-.react-datepicker__time-box {
-  border-bottom-right-radius: 1rem !important;
-  border-bottom-left-radius: 1rem !important;
-}
-.react-datepicker__time-list {
-  background-color: var(--color-base-100) !important;
-}
-.react-datepicker__time-list-item {
-  color: var(--color-base-content) !important;
-  transition: all 0.2s ease;
-}
-.react-datepicker__time-list-item:hover {
-  background-color: var(--color-base-300) !important;
-}
-.react-datepicker__time-list-item--selected {
-  background-color: var(--color-primary) !important;
-  color: var(--color-primary-content) !important;
-  font-weight: bold !important;
-}
-.react-datepicker-time__header {
-  color: var(--color-base-content) !important;
 }

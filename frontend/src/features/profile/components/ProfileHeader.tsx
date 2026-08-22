@@ -2,11 +2,12 @@ import React from 'react';
 import Avatar from '@/components/ui/Avatar';
 import { User, Role } from '@/types/models';
 import Badge from '@/components/ui/Badge';
-import { EnvelopeIcon, CalendarIcon, ShieldCheckIcon, UserCircleIcon, PencilSimpleIcon } from '@phosphor-icons/react';
+import { EnvelopeIcon, CalendarIcon, ShieldCheckIcon, UserCircleIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 
 interface ProfileHeaderProps {
   user: User;
   onEditProfile: () => void;
+  onDeleteAccount?: () => void;
   savedPlacesCount?: number;
   className?: string;
 }
@@ -14,6 +15,7 @@ interface ProfileHeaderProps {
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   user,
   onEditProfile,
+  onDeleteAccount,
   savedPlacesCount = 0,
   className = '',
 }) => {
@@ -41,7 +43,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             {user.firstName} {user.lastName}
           </h1>
           {isAdmin ? (
-            <Badge variant="warning" className="gap-1 font-bold">
+            <Badge variant="warning" className="gap-1 font-bold text-black">
               <ShieldCheckIcon size={14} weight="fill" /> Admin
             </Badge>
           ) : (
@@ -67,13 +69,22 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         </div>
       </div>
 
-      <div className="shrink-0 flex gap-2">
+      <div className="shrink-0 flex flex-col gap-2 w-full sm:w-auto">
         <button
           onClick={onEditProfile}
-          className="btn btn-primary btn-outline rounded-full w-full sm:w-auto px-6"
+          className="btn btn-primary btn-outline rounded-full w-full sm:w-auto px-6 font-bold"
         >
           Edit Profile
         </button>
+
+        {!isAdmin && onDeleteAccount && (
+          <button
+            onClick={onDeleteAccount}
+            className="btn btn-error btn-outline btn-sm rounded-full w-full sm:w-auto px-6 font-bold flex items-center justify-center gap-1.5 hover:bg-error hover:text-white transition-all cursor-pointer"
+          >
+            <TrashIcon size={14} weight="bold" /> Delete Account
+          </button>
+        )}
       </div>
     </div>
   );
