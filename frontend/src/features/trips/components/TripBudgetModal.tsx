@@ -29,6 +29,7 @@ import {
 import { TripDetail, BudgetSummary, Expense, ExpenseCategory } from '@/types/models';
 import { CreateExpenseRequest } from '@/types/api';
 import expensesService from '@/services/expensesService';
+import { tripService } from '@/services/tripService';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import DatePicker from 'react-datepicker';
@@ -67,6 +68,16 @@ const getExpenseIcon = (category: ExpenseCategory) => {
   }
 };
 
+const formatCurrency = (currency?: string, amount: number = 0) => {
+  const c = (currency || 'INR').toUpperCase();
+  if (c === 'INR') return `₹${amount.toLocaleString()}`;
+  if (c === 'USD') return `$${amount.toLocaleString()}`;
+  if (c === 'EUR') return `€${amount.toLocaleString()}`;
+  if (c === 'GBP') return `£${amount.toLocaleString()}`;
+  if (c === 'JPY') return `¥${amount.toLocaleString()}`;
+  return `${c} ${amount.toLocaleString()}`;
+};
+
 export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
   isOpen,
   onClose,
@@ -75,29 +86,39 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
   onUpdated,
 }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'add'>('overview');
-  const [expenses, setExpenses] = useState<Expense[]>(trip.expenses || []);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(false);
+
+  // Filter states
   const [filterCategory, setFilterCategory] = useState<string>('ALL');
   const [filterStopId, setFilterStopId] = useState<string>('ALL');
 
-  // Form State
+  // Add / Edit Expense form state
   const [formCategory, setFormCategory] = useState<ExpenseCategory>(ExpenseCategory.TRANSPORT);
   const [formDescription, setFormDescription] = useState('');
-  const [formAmount, setFormAmount] = useState<string>('');
-  const [formDate, setFormDate] = useState<Date | null>(
-    trip.startDate ? new Date(trip.startDate) : new Date()
-  );
+  const [formAmount, setFormAmount] = useState('');
+  const [formDate, setFormDate] = useState<Date | null>(new Date());
   const [formStopId, setFormStopId] = useState<string>('');
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Edit Total Trip Budget state
+  const [isEditingBudget, setIsEditingBudget] = useState(false);
+  const [budgetInput, setBudgetInput] = useState<string>('');
+  const [currencyInput, setCurrencyInput] = useState<string>('INR');
+  const [savingBudget, setSavingBudget] = useState(false);
+
   useEffect(() => {
     if (isOpen) {
       fetchExpenses();
       resetForm();
+      const currentVal = budgetSummary?.totalBudget ?? trip.totalBudget ?? 0;
+      setBudgetInput(currentVal > 0 ? currentVal.toString() : '');
+      setCurrencyInput(trip.currency || 'INR');
+      setIsEditingBudget(false);
     }
-  }, [isOpen, trip.id]);
+  }, [isOpen, trip.id, budgetSummary?.totalBudget]);
 
   const fetchExpenses = async () => {
     try {
@@ -108,6 +129,26 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
       console.error('Failed to fetch expenses:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveBudget = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSavingBudget(true);
+      const newBudgetNum = parseFloat(budgetInput);
+      await tripService.update(trip.id, {
+        totalBudget: !isNaN(newBudgetNum) && newBudgetNum >= 0 ? newBudgetNum : 0,
+        currency: currencyInput || 'INR',
+      });
+      trip.totalBudget = !isNaN(newBudgetNum) && newBudgetNum >= 0 ? newBudgetNum : 0;
+      trip.currency = currencyInput || 'INR';
+      setIsEditingBudget(false);
+      onUpdated();
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Failed to update budget limit');
+    } finally {
+      setSavingBudget(false);
     }
   };
 
@@ -142,35 +183,28 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
     }
   };
 
-  const handleFormSubmit = async (e: React.FormEvent) => {
+  const handleSubmitExpense = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
     const amountNum = parseFloat(formAmount);
-    if (isNaN(amountNum) || amountNum < 0) {
-      setErrorMsg('Please enter a valid non-negative amount');
+    if (isNaN(amountNum) || amountNum <= 0) {
+      setErrorMsg('Please enter a valid amount greater than 0');
       return;
     }
 
     if (!formDescription.trim()) {
-      setErrorMsg('Description is required');
+      setErrorMsg('Please enter a description');
       return;
     }
-
-    if (!formDate) {
-      setErrorMsg('Date is required');
-      return;
-    }
-
-    const dateStr = `${formDate.getFullYear()}-${String(formDate.getMonth() + 1).padStart(2, '0')}-${String(formDate.getDate()).padStart(2, '0')}`;
 
     const payload: CreateExpenseRequest = {
       category: formCategory,
       description: formDescription.trim(),
       amount: amountNum,
-      date: dateStr,
-      stopId: formStopId ? formStopId : undefined,
       currency: trip.currency || 'INR',
+      date: formDate ? formDate.toISOString() : new Date().toISOString(),
+      stopId: formStopId || undefined,
     };
 
     try {
@@ -193,7 +227,13 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
 
   if (!isOpen) return null;
 
-  const totalBudget = budgetSummary?.totalBudget ?? trip.totalBudget ?? 0;
+  const stopsBudgetSum = trip.stops?.reduce((sum, s) => sum + ((s as any).budget || 0), 0) || 0;
+  const totalBudget =
+    budgetSummary?.totalBudget && budgetSummary.totalBudget > 0
+      ? budgetSummary.totalBudget
+      : trip.totalBudget && trip.totalBudget > 0
+        ? trip.totalBudget
+        : stopsBudgetSum;
   const totalCost = budgetSummary?.totalEstimatedCost ?? expenses.reduce((s, e) => s + e.amount, 0);
   const remaining = totalBudget - totalCost;
   const isOver = budgetSummary?.isOverBudget ?? (totalBudget > 0 && remaining < 0);
@@ -202,12 +242,12 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
   // Pie chart data
   const pieData = budgetSummary?.breakdown
     ? Object.entries(budgetSummary.breakdown)
-        .filter(([_, value]) => value > 0)
-        .map(([key, value]) => ({
-          name: key,
-          value: Number(value),
-          color: CATEGORY_COLORS[key as ExpenseCategory] || '#6B7280',
-        }))
+      .filter(([_, value]) => value > 0)
+      .map(([key, value]) => ({
+        name: key,
+        value: Number(value),
+        color: CATEGORY_COLORS[key as ExpenseCategory] || '#6B7280',
+      }))
     : [];
 
   // Bar chart daily spending data
@@ -252,33 +292,74 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
 
         {/* Top Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-6 border-b border-base-200 bg-base-200/20">
-          <div className="bg-base-100 border border-base-200 rounded-2xl p-4 shadow-xs flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 mb-1">
-              Total Budget
-            </span>
-            <span className="text-2xl font-extrabold text-base-content">
-              {trip.currency || 'INR'} {totalBudget.toLocaleString()}
-            </span>
+          {/* Total Budget Card with inline Edit */}
+          <div className="bg-base-100 border border-base-200 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-base-content/50">
+                Total Budget
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsEditingBudget(!isEditingBudget)}
+                className="btn btn-ghost btn-xs text-primary font-bold hover:underline"
+              >
+                {isEditingBudget ? 'Cancel' : 'Edit Budget'}
+              </button>
+            </div>
+
+            {isEditingBudget ? (
+              <form onSubmit={handleSaveBudget} className="flex flex-col gap-2 mt-2">
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    placeholder="e.g. 50000"
+                    value={budgetInput}
+                    onChange={(e) => setBudgetInput(e.target.value)}
+                    className="input input-bordered input-sm rounded-xl w-full font-bold"
+                    autoFocus
+                  />
+                  <select
+                    value={currencyInput}
+                    onChange={(e) => setCurrencyInput(e.target.value)}
+                    className="select select-bordered select-sm rounded-xl font-bold"
+                  >
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="JPY">JPY (¥)</option>
+                  </select>
+                </div>
+                <Button type="submit" variant="primary" size="sm" isLoading={savingBudget}>
+                  Save Limit
+                </Button>
+              </form>
+            ) : (
+              <span className="text-2xl font-extrabold text-base-content mt-1">
+                {formatCurrency(trip.currency, totalBudget)}
+              </span>
+            )}
           </div>
 
-          <div className="bg-base-100 border border-base-200 rounded-2xl p-4 shadow-xs flex flex-col">
+          <div className="bg-base-100 border border-base-200 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 mb-1">
               Total Estimated / Spent
             </span>
             <span className="text-2xl font-extrabold text-primary">
-              {trip.currency || 'INR'} {totalCost.toLocaleString()}
+              {formatCurrency(trip.currency, totalCost)}
             </span>
           </div>
 
-          <div className={`border rounded-2xl p-4 shadow-xs flex flex-col ${
-            isOver ? 'bg-error/10 border-error/30 text-error' : 'bg-success/10 border-success/30 text-success'
-          }`}>
+          <div className={`border rounded-2xl p-4 shadow-xs flex flex-col justify-between ${isOver ? 'bg-error/10 border-error/30 text-error' : 'bg-success/10 border-success/30 text-success'
+            }`}>
             <span className="text-xs font-bold uppercase tracking-wider opacity-80 mb-1 flex items-center gap-1">
               {isOver ? <WarningCircleIcon size={14} weight="fill" /> : <CheckCircleIcon size={14} weight="fill" />}
               {isOver ? 'Over Budget' : 'Remaining Balance'}
             </span>
             <span className="text-2xl font-extrabold">
-              {isOver ? `-${trip.currency || 'INR'} ${overAmount.toLocaleString()}` : `+${trip.currency || 'INR'} ${remaining.toLocaleString()}`}
+              {isOver ? `-${formatCurrency(trip.currency, overAmount)}` : `+${formatCurrency(trip.currency, remaining)}`}
             </span>
           </div>
         </div>
@@ -287,22 +368,20 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
         <div className="px-6 pt-3 border-b border-base-200 flex gap-2">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
-              activeTab === 'overview'
+            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${activeTab === 'overview'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-base-content/60 hover:text-base-content'
-            }`}
+              }`}
           >
             <ChartPieSliceIcon size={18} />
             Overview & Charts
           </button>
           <button
             onClick={() => setActiveTab('expenses')}
-            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
-              activeTab === 'expenses'
+            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${activeTab === 'expenses'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-base-content/60 hover:text-base-content'
-            }`}
+              }`}
           >
             <ReceiptIcon size={18} />
             Expenses List ({expenses.length})
@@ -312,11 +391,10 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
               resetForm();
               setActiveTab('add');
             }}
-            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
-              activeTab === 'add'
+            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${activeTab === 'add'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-base-content/60 hover:text-base-content'
-            }`}
+              }`}
           >
             <PlusIcon size={18} />
             {editingExpenseId ? 'Edit Expense' : 'Add Expense'}
@@ -492,7 +570,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
 
                       <div className="flex items-center gap-4">
                         <span className="font-extrabold text-base text-base-content">
-                          {exp.currency === 'USD' ? '₹' : (exp.currency || '₹')}{exp.amount.toLocaleString()}
+                          {formatCurrency(trip.currency, exp.amount)}
                         </span>
                         <div className="flex items-center gap-1">
                           <button
@@ -519,7 +597,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
           )}
 
           {activeTab === 'add' && (
-            <form onSubmit={handleFormSubmit} className="max-w-xl mx-auto flex flex-col gap-4 py-2">
+            <form onSubmit={handleSubmitExpense} className="max-w-xl mx-auto flex flex-col gap-4 py-2">
               {errorMsg && (
                 <div className="alert alert-error text-xs rounded-xl shadow-xs py-2">
                   <WarningCircleIcon size={18} />
@@ -535,11 +613,10 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
                       key={cat}
                       type="button"
                       onClick={() => setFormCategory(cat)}
-                      className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 text-xs font-bold transition-all ${
-                        formCategory === cat
+                      className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 text-xs font-bold transition-all ${formCategory === cat
                           ? 'border-primary bg-primary/10 text-primary shadow-xs'
                           : 'border-base-300 bg-base-100 hover:border-base-content/30 text-base-content/70'
-                      }`}
+                        }`}
                     >
                       {getExpenseIcon(cat)}
                       <span>{cat}</span>

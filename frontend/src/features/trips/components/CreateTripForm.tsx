@@ -10,17 +10,19 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { format } from 'date-fns';
 
 interface CreateTripFormProps {
-  onSubmit: (data: CreateTripRequest & { destination?: PlacePrediction }) => void;
+  onSubmit: (data: CreateTripRequest & { destination?: PlacePrediction; totalBudget?: number; currency?: string }) => void;
   onDestinationChange?: (dest: PlacePrediction | null) => void;
   isLoading?: boolean;
 }
 
-const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, onDestinationChange, isLoading }) => {
+export const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, onDestinationChange, isLoading }) => {
   const [searchParams] = useSearchParams();
   const [destination, setDestination] = useState<PlacePrediction | null>(null);
   const [searchValue, setSearchValue] = useState('');
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
+  const [totalBudget, setTotalBudget] = useState<string>('50000');
+  const [currency, setCurrency] = useState<string>('INR');
 
   // Pre-fill destination from URL query parameters (e.g. from Explore Page regional cards)
   useEffect(() => {
@@ -70,10 +72,13 @@ const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, onDestination
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (destination && startDate && endDate) {
+      const budgetNum = parseFloat(totalBudget);
       onSubmit({
         title: `Trip to ${destination.mainText}`,
         startDate: format(startDate, 'yyyy-MM-dd'),
         endDate: format(endDate, 'yyyy-MM-dd'),
+        totalBudget: !isNaN(budgetNum) && budgetNum >= 0 ? budgetNum : undefined,
+        currency,
         destination,
       } as any);
     }
@@ -133,12 +138,49 @@ const CreateTripForm: React.FC<CreateTripFormProps> = ({ onSubmit, onDestination
         </div>
       </div>
 
-      <div className="mt-8">
-        <Button 
-          type="submit" 
-          variant="primary" 
-          size="lg" 
-          className="w-full text-sm tracking-wider uppercase font-bold"
+      {/* Budget & Currency Inputs */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="form-control sm:col-span-2 gap-2">
+          <label className="label">
+            <span className="label-text font-semibold uppercase text-xs tracking-wider">
+              Total Trip Budget
+            </span>
+          </label>
+          <input
+            type="number"
+            min="0"
+            step="100"
+            placeholder="e.g. 50000"
+            className="input input-bordered w-full rounded-xl font-bold"
+            value={totalBudget}
+            onChange={(e) => setTotalBudget(e.target.value)}
+          />
+        </div>
+
+        <div className="form-control gap-2">
+          <label className="label">
+            <span className="label-text font-semibold uppercase text-xs tracking-wider">Currency</span>
+          </label>
+          <select
+            className="select select-bordered w-full rounded-xl font-bold"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+          >
+            <option value="INR">INR (₹)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="JPY">JPY (¥)</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="w-full text-sm tracking-wider uppercase font-bold rounded-2xl shadow-md"
           disabled={!destination || !startDate || !endDate}
           isLoading={isLoading}
         >

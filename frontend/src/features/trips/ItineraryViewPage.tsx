@@ -185,8 +185,24 @@ export const ItineraryViewPage: React.FC = () => {
 
   const sortedDates = Object.keys(activitiesByDate).sort();
 
+  const formatCurrency = (currency?: string, amount: number = 0) => {
+    const c = (currency || 'INR').toUpperCase();
+    if (c === 'INR') return `₹${amount.toLocaleString()}`;
+    if (c === 'USD') return `$${amount.toLocaleString()}`;
+    if (c === 'EUR') return `€${amount.toLocaleString()}`;
+    if (c === 'GBP') return `£${amount.toLocaleString()}`;
+    if (c === 'JPY') return `¥${amount.toLocaleString()}`;
+    return `${c} ${amount.toLocaleString()}`;
+  };
+
   // Financial calculations
-  const totalBudget = budget?.totalBudget ?? trip.totalBudget ?? 0;
+  const stopsBudgetSum = trip.stops?.reduce((sum, s) => sum + ((s as any).budget || 0), 0) || 0;
+  const totalBudget =
+    budget?.totalBudget && budget.totalBudget > 0
+      ? budget.totalBudget
+      : trip.totalBudget && trip.totalBudget > 0
+        ? trip.totalBudget
+        : stopsBudgetSum;
   const totalEstimatedCost =
     budget?.totalEstimatedCost ?? trip.expenses?.reduce((sum, e) => sum + e.amount, 0) ?? 0;
   const remaining = totalBudget - totalEstimatedCost;
@@ -261,25 +277,22 @@ export const ItineraryViewPage: React.FC = () => {
             <div className="join bg-base-200/60 p-1 rounded-2xl border border-base-300">
               <button
                 onClick={() => setViewMode('timeline')}
-                className={`join-item btn btn-xs rounded-xl font-bold transition-all ${
-                  viewMode === 'timeline' ? 'btn-primary text-white shadow-xs' : 'btn-ghost text-base-content/70'
-                }`}
+                className={`join-item btn btn-xs rounded-xl font-bold transition-all ${viewMode === 'timeline' ? 'btn-primary text-white shadow-xs' : 'btn-ghost text-base-content/70'
+                  }`}
               >
                 Timeline View
               </button>
               <button
                 onClick={() => setViewMode('day')}
-                className={`join-item btn btn-xs rounded-xl font-bold transition-all ${
-                  viewMode === 'day' ? 'btn-primary text-white shadow-xs' : 'btn-ghost text-base-content/70'
-                }`}
+                className={`join-item btn btn-xs rounded-xl font-bold transition-all ${viewMode === 'day' ? 'btn-primary text-white shadow-xs' : 'btn-ghost text-base-content/70'
+                  }`}
               >
                 Day-by-Day
               </button>
               <button
                 onClick={() => setViewMode('city')}
-                className={`join-item btn btn-xs rounded-xl font-bold transition-all ${
-                  viewMode === 'city' ? 'btn-primary text-white shadow-xs' : 'btn-ghost text-base-content/70'
-                }`}
+                className={`join-item btn btn-xs rounded-xl font-bold transition-all ${viewMode === 'city' ? 'btn-primary text-white shadow-xs' : 'btn-ghost text-base-content/70'
+                  }`}
               >
                 By Destination
               </button>
@@ -483,7 +496,7 @@ export const ItineraryViewPage: React.FC = () => {
               Trip Budget Overview
             </span>
             <div className="text-3xl font-black">
-              {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{totalBudget.toLocaleString()}
+              {formatCurrency(trip.currency, totalBudget)}
             </div>
             <p className="text-xs text-primary-content/70">
               Allocated spend & live expenses breakdown
@@ -516,7 +529,7 @@ export const ItineraryViewPage: React.FC = () => {
                         {cat}
                       </span>
                       <span className="font-extrabold text-base-content">
-                        {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{amount.toLocaleString()}
+                        {formatCurrency(trip.currency, amount)}
                       </span>
                     </div>
                     <ProgressBar
@@ -535,32 +548,31 @@ export const ItineraryViewPage: React.FC = () => {
             <div className="flex justify-between text-xs">
               <span className="text-base-content/60">Total Estimated & Spent</span>
               <span className="font-bold text-base-content">
-                {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{totalEstimatedCost.toLocaleString()}
+                {formatCurrency(trip.currency, totalEstimatedCost)}
               </span>
             </div>
 
             <div className="flex justify-between text-xs">
               <span className="text-base-content/60">Budget Limit</span>
               <span className="font-bold text-base-content">
-                {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{totalBudget.toLocaleString()}
+                {formatCurrency(trip.currency, totalBudget)}
               </span>
             </div>
 
             <div className="border-t border-base-200 pt-3 flex justify-between items-center">
               <span className="text-xs font-bold text-base-content">Remaining Balance</span>
               <span
-                className={`font-black text-base ${
-                  isOverBudget ? 'text-error' : 'text-success'
-                }`}
+                className={`font-black text-base ${isOverBudget ? 'text-error' : 'text-success'
+                  }`}
               >
-                {isOverBudget ? '-' : '+'}{trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{Math.abs(remaining).toLocaleString()}
+                {isOverBudget ? '-' : '+'}{formatCurrency(trip.currency, Math.abs(remaining))}
               </span>
             </div>
 
             {isOverBudget && (
               <div className="p-3 bg-error/10 border border-error/20 rounded-xl text-error text-xs font-semibold flex items-center gap-2 mt-1">
                 <WarningCircleIcon size={18} weight="fill" className="shrink-0" />
-                <span>Estimated costs exceed set budget by {trip.currency === 'USD' ? '₹' : (trip.currency || '₹')}{Math.abs(remaining).toLocaleString()}.</span>
+                <span>Estimated costs exceed set budget by {formatCurrency(trip.currency, Math.abs(remaining))}.</span>
               </div>
             )}
           </div>

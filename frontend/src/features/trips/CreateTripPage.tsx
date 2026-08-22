@@ -67,6 +67,8 @@ const CreateTripPage = () => {
         title: data.title,
         startDate: data.startDate,
         endDate: data.endDate,
+        totalBudget: data.totalBudget,
+        currency: data.currency || 'INR',
       });
       
       if (data.destination) {
