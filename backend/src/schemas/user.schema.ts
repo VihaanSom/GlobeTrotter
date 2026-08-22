@@ -30,3 +30,24 @@ export const updateUserSchema = z.object({
 });
 
 export type UpdateUserInput = z.infer<typeof updateUserSchema>["body"];
+
+export const savePlaceSchema = z.object({
+  body: z.object({
+    googlePlaceId: z
+      .string({
+        required_error: "googlePlaceId is required",
+        invalid_type_error: "googlePlaceId must be a string",
+      })
+      .trim()
+      .min(1, "googlePlaceId cannot be empty"),
+  }),
+});
+
+export type SavePlaceInput = z.infer<typeof savePlaceSchema>["body"];
+
+export const deleteSavedPlaceSchema = z.object({
+  params: z.object({
+    placeId: z.string().trim().min(1, "placeId is required"),
+  }),
+});
+
