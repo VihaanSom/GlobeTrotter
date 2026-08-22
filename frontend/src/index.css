@@ -3,16 +3,6 @@
   themes: cupcake --default, night --prefersdark;
 }
 
-/* ——— Primary color override: darker green for both themes ——— */
-[data-theme="cupcake"] {
-  --color-primary: oklch(36% 0.09 161);
-  --color-primary-content: oklch(98% 0.01 161);
-}
-
-[data-theme="night"] {
-  --color-primary: oklch(55% 0.1 161);
-  --color-primary-content: oklch(10% 0.03 161);
-}
 
 /* ——— Global: Pill-shaped buttons ——— */
 @layer base {
@@ -28,4 +18,14 @@
 
 body {
   font-family: var(--font-outfit);
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
 }

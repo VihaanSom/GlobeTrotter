@@ -10,7 +10,16 @@ const CommunityFeedPage = () => {
   const [searchValue, setSearchValue] = useState('');
   const [selectedPost, setSelectedPost] = useState<CommunityPost | null>(null);
 
-  // Build the merged trip object only while the modal is open
+  const filteredPosts = useMemo(() => {
+    if (!searchValue.trim()) return mockCommunityPosts;
+    const q = searchValue.toLowerCase();
+    return mockCommunityPosts.filter(post => 
+      post.trip.title.toLowerCase().includes(q) || 
+      post.trip.location.toLowerCase().includes(q) ||
+      post.author.name.toLowerCase().includes(q)
+    );
+  }, [searchValue]);
+
   const modalTrip = useMemo(() => {
     if (!selectedPost) return mockTokyoTripDetail;
     return {
@@ -32,19 +41,21 @@ const CommunityFeedPage = () => {
           searchPlaceholder="Search community trips..."
           searchValue={searchValue}
           onSearchChange={setSearchValue}
-          onFilter={() => {}}
-          onSortBy={() => {}}
         />
       </div>
 
       <div className="flex flex-col gap-8 w-full">
-        {mockCommunityPosts.map(post => (
-          <CommunityPostCard 
-            key={post.id} 
-            post={post} 
-            onViewDetail={() => setSelectedPost(post)}
-          />
-        ))}
+        {filteredPosts.length > 0 ? (
+          filteredPosts.map(post => (
+            <CommunityPostCard 
+              key={post.id} 
+              post={post} 
+              onViewDetail={() => setSelectedPost(post)}
+            />
+          ))
+        ) : (
+          <div className="text-center py-10 text-base-content/50">No posts found matching your search.</div>
+        )}
       </div>
 
       <TripDetailModal 

@@ -1,4 +1,5 @@
 import React from 'react';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface DestinationCardProps {
   imageUrl: string;
@@ -21,7 +22,7 @@ const DestinationCard: React.FC<DestinationCardProps> = ({
       className={`card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-shadow cursor-pointer ${className}`}
     >
       <figure className="aspect-[4/3] rounded-t-xl overflow-hidden w-full m-0">
-        <img src={imageUrl} alt={name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+        <ImageWithFallback src={imageUrl} alt={name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
       </figure>
       <div className="card-body p-5">
         <h3 className="card-title text-lg">{name}</h3>
@@ -32,3 +33,4 @@ const DestinationCard: React.FC<DestinationCardProps> = ({
 };
 
 export default DestinationCard;
+

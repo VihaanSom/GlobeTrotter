@@ -3,6 +3,7 @@ import { TripListItem } from '@/types/models';
 import Badge from '@/components/ui/Badge';
 import ProgressBar from '@/components/ui/ProgressBar';
 import Button from '@/components/ui/Button';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface TripCardProps {
   trip: TripListItem;
@@ -19,7 +20,7 @@ const TripCard: React.FC<TripCardProps> = ({
 }) => {
   return (
     <div className={`flex items-center gap-4 p-4 bg-base-100 border border-base-200 rounded-2xl ${className}`}>
-      <img 
+      <ImageWithFallback 
         src={trip.coverImageUrl || ''} 
         alt={trip.title} 
         className="w-24 h-24 rounded-xl object-cover shrink-0 bg-base-200" 
@@ -67,3 +68,4 @@ const TripCard: React.FC<TripCardProps> = ({
 };
 
 export default TripCard;
+
