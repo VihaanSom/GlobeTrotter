@@ -240,6 +240,80 @@ export class SharingService {
     return trip;
   }
 
+  async listPublicTrips(query?: { search?: string; page?: number; limit?: number }) {
+    const page = Math.max(1, Number(query?.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(query?.limit) || 20));
+    const skip = (page - 1) * limit;
+
+    const where: any = {
+      visibility: "PUBLIC",
+    };
+
+    if (query?.search && query.search.trim()) {
+      const s = query.search.trim();
+      where.OR = [
+        { title: { contains: s, mode: "insensitive" } },
+        { description: { contains: s, mode: "insensitive" } },
+        {
+          stops: {
+            some: {
+              place: {
+                OR: [
+                  { name: { contains: s, mode: "insensitive" } },
+                  { country: { contains: s, mode: "insensitive" } },
+                ],
+              },
+            },
+          },
+        },
+      ];
+    }
+
+    const [trips, total] = await Promise.all([
+      prisma.trip.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { updatedAt: "desc" },
+        include: {
+          user: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              avatarUrl: true,
+            },
+          },
+          stops: {
+            orderBy: { sortOrder: "asc" },
+            include: {
+              place: true,
+              stopActivities: {
+                orderBy: [
+                  { scheduledDate: "asc" },
+                  { startTime: "asc" },
+                ],
+              },
+            },
+          },
+          expenses: true,
+        },
+      }),
+      prisma.trip.count({ where }),
+    ]);
+
+    return {
+      data: trips,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
   async copyPublicTrip(slug: string, currentUserId: string) {
     const sourceTrip = await prisma.trip.findUnique({
       where: { shareSlug: slug },

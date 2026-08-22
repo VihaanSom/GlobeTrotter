@@ -7,6 +7,8 @@ import { requireRole } from "../middleware/roles.middleware";
 import { signAccessToken } from "../lib/jwt";
 import { Role } from "@prisma/client";
 
+import { errorHandler } from "../middleware/error-handler.middleware";
+
 jest.setTimeout(30000);
 
 // Protected test endpoint to verify authenticate and requireRole middlewares
@@ -18,6 +20,7 @@ testApp.get("/protected", authenticate, (req: Request, res: Response) => {
 testApp.get("/admin-only", authenticate, requireRole(Role.ADMIN), (_req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Admin access granted" });
 });
+testApp.use(errorHandler);
 
 describe("Auth Module Integration Tests", () => {
   const testUser = {
