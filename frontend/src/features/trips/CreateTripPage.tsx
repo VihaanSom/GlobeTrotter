@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import CreateTripForm from './components/CreateTripForm';
 import ActivitySuggestionCard from './components/ActivitySuggestionCard';
-import { mockActivityResults } from '@/mock';
+import { mockActivityResults } from '@/mock/activityResults';
 
 const CreateTripPage = () => {
   const navigate = useNavigate();
@@ -25,9 +25,9 @@ const CreateTripPage = () => {
         <p className="text-base-content/60 mb-8">Curated experiences matching your selected destination.</p>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 flex-1 content-start">
-          {mockActivityResults.slice(0, 6).map((act, i) => (
+          {mockActivityResults.slice(0, 6).map((act) => (
             <ActivitySuggestionCard 
-              key={i}
+              key={act.title}
               title={act.title}
               imageUrl={act.imageUrl}
               category="SIGHTSEEING"

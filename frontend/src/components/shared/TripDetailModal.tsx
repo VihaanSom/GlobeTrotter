@@ -78,7 +78,7 @@ const TripDetailModal: React.FC<TripDetailModalProps> = ({
                           <div key={act.id} className="flex items-center gap-3">
                             {getCategoryIcon(act.category)}
                             <span className="text-sm font-medium">{act.name}</span>
-                            {act.startTime && <span className="text-xs text-base-content/50 ml-auto">{act.startTime}</span>}
+                            {act.startTime ? <span className="text-xs text-base-content/50 ml-auto">{act.startTime}</span> : null}
                           </div>
                         ))}
                       </div>

@@ -5,7 +5,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Avatar from '@/components/ui/Avatar';
 import { useAuthStore } from '@/stores/authStore';
-import { mockCurrentUser } from '@/mock';
+import { mockCurrentUser } from '@/mock/users';
 
 const LoginPage = () => {
   const navigate = useNavigate();

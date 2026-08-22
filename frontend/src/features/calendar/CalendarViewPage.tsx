@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useDeferredValue, useMemo } from 'react';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import SearchWithFilters from '@/components/shared/SearchWithFilters';
 import { generateCalendarGrid } from '@/lib/calendarUtils';
-import { mockTrips } from '@/mock';
+import { mockTrips } from '@/mock/trips';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -10,10 +10,16 @@ const CalendarViewPage = () => {
   const [currentYear, setCurrentYear] = useState(2024);
   const [currentMonth, setCurrentMonth] = useState(3); // April (0-indexed)
   const [searchValue, setSearchValue] = useState('');
+  // Defer search input so grid doesn't re-render on every keystroke
+  const deferredSearch = useDeferredValue(searchValue);
 
   const weeks = useMemo(() => {
-    return generateCalendarGrid(currentYear, currentMonth, mockTrips);
-  }, [currentYear, currentMonth]);
+    // Filter by deferredSearch when real data arrives; mock trips are static for now
+    const filtered = deferredSearch
+      ? mockTrips.filter(t => t.title.toLowerCase().includes(deferredSearch.toLowerCase()))
+      : mockTrips;
+    return generateCalendarGrid(currentYear, currentMonth, filtered);
+  }, [currentYear, currentMonth, deferredSearch]);
 
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
@@ -94,7 +100,7 @@ const CalendarViewPage = () => {
                     `}
                     style={{
                       left: `calc(${(bar.startOffset / 7) * 100}%)`,
-                      width: `calc(${(bar.spanDays / 7) * 100}%)^`,
+                      width: `calc(${(bar.spanDays / 7) * 100}%)`,
                       top: `${bIdx * 32}px` // stack multiple bars vertically
                     }}
                   >

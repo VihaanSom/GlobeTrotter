@@ -27,11 +27,15 @@ const getStoredToken = (key: string) => {
   }
 };
 
+// Cache tokens once at module init — avoids 3 separate synchronous localStorage reads
+const _storedAccessToken  = getStoredToken('accessToken');
+const _storedRefreshToken = getStoredToken('refreshToken');
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  accessToken: getStoredToken('accessToken'),
-  refreshToken: getStoredToken('refreshToken'),
-  isAuthenticated: !!getStoredToken('accessToken'),
+  accessToken: _storedAccessToken,
+  refreshToken: _storedRefreshToken,
+  isAuthenticated: !!_storedAccessToken,
 
   login: (response) => {
     localStorage.setItem('accessToken', response.accessToken);

@@ -3,7 +3,7 @@ import { ShareNetworkIcon, CompassIcon, ForkKnifeIcon, MountainsIcon, BankIcon, 
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import ProgressBar from '@/components/ui/ProgressBar';
-import { mockTokyoTripDetail } from '@/mock';
+import { mockTokyoTripDetail } from '@/mock/trips';
 import { ActivityCategory, ExpenseCategory } from '@/types/models';
 
 const getActivityIcon = (category: ActivityCategory) => {

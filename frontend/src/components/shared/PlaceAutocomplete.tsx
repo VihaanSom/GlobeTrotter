@@ -39,14 +39,21 @@ const PlaceAutocomplete: React.FC<PlaceAutocompleteProps> = ({
   useEffect(() => {
     if (!value || value.length < 2) {
       setPredictions([]);
+      setIsLoading(false);
       return;
     }
 
+    // Stale-response guard: if value changes before the async work completes,
+    // the cleanup sets `cancelled = true` so we never update with stale data.
+    let cancelled = false;
+
     const fetchPredictions = async () => {
       setIsLoading(true);
-      // Mock delay
+      // Mock delay — replace with AbortController-aware fetch in production
       await new Promise(r => setTimeout(r, 400));
-      
+
+      if (cancelled) return; // discard out-of-order responses
+
       // Mock data
       setPredictions([
         {
@@ -67,7 +74,10 @@ const PlaceAutocomplete: React.FC<PlaceAutocompleteProps> = ({
     };
 
     const timeoutId = setTimeout(fetchPredictions, 300);
-    return () => clearTimeout(timeoutId);
+    return () => {
+      clearTimeout(timeoutId);
+      cancelled = true;
+    };
   }, [value]);
 
   const handleSelect = (prediction: PlacePrediction) => {

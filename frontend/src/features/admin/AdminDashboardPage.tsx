@@ -3,7 +3,7 @@ import { PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, Tooltip, Responsive
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import ProgressBar from '@/components/ui/ProgressBar';
-import { mockAdminAnalytics } from '@/mock';
+import { mockAdminAnalytics } from '@/mock/admin';
 
 const COLORS = ['#00B4D8', '#FF7F50', '#FFD700']; // teal, coral, gold
 

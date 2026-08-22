@@ -2,14 +2,15 @@ import { Link, useLocation } from 'react-router-dom';
 import { GlobeHemisphereWestIcon } from '@phosphor-icons/react';
 import ThemeToggle from '../shared/ThemeToggle';
 
+// Static nav links — hoisted to module scope to avoid recreation on every render
+const NAV_LINKS = [
+  { label: 'Explore',   path: '/' },
+  { label: 'My Trips',  path: '/trips' },
+  { label: 'Community', path: '/community' },
+];
+
 const Navbar = () => {
   const location = useLocation();
-
-  const navLinks = [
-    { label: 'Explore', path: '/' },
-    { label: 'My Trips', path: '/trips' },
-    { label: 'Community', path: '/community' },
-  ];
 
   return (
     <nav className="bg-base-100 border-b border-base-200 sticky top-0 z-50">
@@ -20,7 +21,7 @@ const Navbar = () => {
         </Link>
         <div className="flex items-center gap-6">
           <div className="hidden md:flex gap-6">
-            {navLinks.map((link) => (
+            {NAV_LINKS.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}

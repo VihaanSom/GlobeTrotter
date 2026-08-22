@@ -3,7 +3,7 @@ import { CaretUpIcon, CaretDownIcon } from '@phosphor-icons/react';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
-import { mockTokyoTripDetail } from '@/mock';
+import { mockTokyoTripDetail } from '@/mock/trips';
 
 const ItineraryBuilderPage = () => {
   const [expandedStopId, setExpandedStopId] = useState<string | null>('stop-1');

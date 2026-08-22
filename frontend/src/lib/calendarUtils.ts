@@ -1,5 +1,5 @@
 
-import { startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, addDays, subDays } from 'date-fns';
+import { startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, addDays, subDays, differenceInCalendarDays } from 'date-fns';
 import { TripListItem } from '@/types/models';
 
 export interface TripBarData {
@@ -32,10 +32,13 @@ export const generateCalendarGrid = (year: number, month: number, trips: TripLis
   // Create a 2D array of weeks
   const weeks: Array<Array<{ date: Date; isCurrentMonth: boolean; isWeekend: boolean; tripBars: TripBarData[] }>> = [];
   
-  let currentWeek: any[] = [];
+  // Typed to match `weeks` element type — avoids `any[]`
+  let currentWeek: Array<{ date: Date; isCurrentMonth: boolean; isWeekend: boolean; tripBars: TripBarData[] }> = [];
   allDays.forEach((date) => {
     const isCurrentMonth = date.getMonth() === month;
-    const isWeekend = getDay(date) === 0 || getDay(date) === 6;
+    // Cache the day-of-week once per iteration (avoids calling getDay twice)
+    const dayOfWeek = getDay(date);
+    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     
     currentWeek.push({
       date,
@@ -93,7 +96,8 @@ export const generateCalendarGrid = (year: number, month: number, trips: TripLis
         }
         
         const spanDays = endIdx - startIdx + 1;
-        const duration = Math.round((tripEnd.getTime() - tripStart.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        // differenceInCalendarDays is DST-safe (avoids raw millisecond math breaking on DST boundaries)
+        const duration = differenceInCalendarDays(tripEnd, tripStart) + 1;
         
         // Add bar to the start day of the span
         week[startIdx].tripBars.push({

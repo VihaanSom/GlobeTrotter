@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import SearchWithFilters from '@/components/shared/SearchWithFilters';
 import ActivityResultCard from './components/ActivityResultCard';
-import { mockActivityResults } from '@/mock';
+import { mockActivityResults } from '@/mock/activityResults';
 
 const SearchResultsPage = () => {
   const [searchValue, setSearchValue] = useState('Paragliding');

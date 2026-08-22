@@ -1,18 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlusIcon } from '@phosphor-icons/react';
 import HeroBanner from './components/HeroBanner';
 import DestinationCard from './components/DestinationCard';
 import PreviousTripCard from './components/PreviousTripCard';
 import SearchWithFilters from '@/components/shared/SearchWithFilters';
-import { mockDestinations, mockTrips } from '@/mock';
+import { mockDestinations } from '@/mock/destinations';
+import { mockTrips } from '@/mock/trips';
 import { TripStatus } from '@/types/models';
 
 const ExplorePage = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   
-  const previousTrips = mockTrips.filter(t => t.status === TripStatus.COMPLETED);
+  const previousTrips = useMemo(
+    () => mockTrips.filter(t => t.status === TripStatus.COMPLETED),
+    []
+  );
 
   return (
     <div className="w-full pb-20">
@@ -38,9 +42,9 @@ const ExplorePage = () => {
         <section>
           <h2 className="text-2xl font-bold mb-6">Top Regional Selections</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {mockDestinations.map((dest, i) => (
+            {mockDestinations.map((dest) => (
               <DestinationCard 
-                key={i}
+                key={dest.name}
                 imageUrl={dest.imageUrl}
                 name={dest.name}
                 description={dest.description}

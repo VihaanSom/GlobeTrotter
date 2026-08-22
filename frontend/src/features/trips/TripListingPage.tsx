@@ -1,17 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SearchWithFilters from '@/components/shared/SearchWithFilters';
 import TripCard from './components/TripCard';
-import { mockTrips } from '@/mock';
+import { mockTrips } from '@/mock/trips';
 import { TripStatus } from '@/types/models';
 
 const TripListingPage = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
 
-  const ongoingTrips = mockTrips.filter(t => t.status === TripStatus.ACTIVE);
-  const upcomingTrips = mockTrips.filter(t => t.status === TripStatus.PLANNED);
-  const completedTrips = mockTrips.filter(t => t.status === TripStatus.COMPLETED);
+  // Single-pass partition: avoids three separate O(n) filter passes per render
+  const { ongoingTrips, upcomingTrips, completedTrips } = useMemo(() => {
+    const ongoing: typeof mockTrips = [];
+    const upcoming: typeof mockTrips = [];
+    const completed: typeof mockTrips = [];
+    for (const t of mockTrips) {
+      if (t.status === TripStatus.ACTIVE)     ongoing.push(t);
+      else if (t.status === TripStatus.PLANNED)   upcoming.push(t);
+      else if (t.status === TripStatus.COMPLETED) completed.push(t);
+    }
+    return { ongoingTrips: ongoing, upcomingTrips: upcoming, completedTrips: completed };
+  }, []); // mockTrips is static; re-derive when source changes in the future
 
   const handleTripAction = (id: string, path: string) => {
     navigate(`/trips/${id}${path}`);

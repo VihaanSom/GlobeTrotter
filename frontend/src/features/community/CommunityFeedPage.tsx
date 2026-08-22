@@ -1,12 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import SearchWithFilters from '@/components/shared/SearchWithFilters';
 import CommunityPostCard from './components/CommunityPostCard';
 import TripDetailModal from '@/components/shared/TripDetailModal';
-import { mockCommunityPosts, mockTokyoTripDetail } from '@/mock';
+import { mockCommunityPosts } from '@/mock/community';
+import { mockTokyoTripDetail } from '@/mock/trips';
+import type { CommunityPost } from '@/types/ui';
 
 const CommunityFeedPage = () => {
   const [searchValue, setSearchValue] = useState('');
-  const [selectedPost, setSelectedPost] = useState<any>(null);
+  const [selectedPost, setSelectedPost] = useState<CommunityPost | null>(null);
+
+  // Build the merged trip object only while the modal is open
+  const modalTrip = useMemo(() => {
+    if (!selectedPost) return mockTokyoTripDetail;
+    return {
+      ...mockTokyoTripDetail,
+      title: selectedPost.trip.title,
+      coverImageUrl: selectedPost.trip.coverImageUrl,
+    };
+  }, [selectedPost]);
 
   return (
     <div className="flex flex-col items-center gap-8 max-w-3xl mx-auto px-4 py-8 relative">
@@ -38,12 +50,8 @@ const CommunityFeedPage = () => {
       <TripDetailModal 
         isOpen={!!selectedPost}
         onClose={() => setSelectedPost(null)}
-        trip={{
-          ...mockTokyoTripDetail,
-          title: selectedPost?.trip.title || mockTokyoTripDetail.title,
-          coverImageUrl: selectedPost?.trip.coverImageUrl || mockTokyoTripDetail.coverImageUrl
-        }}
-        likeCount={selectedPost?.likes || 0}
+        trip={modalTrip}
+        likeCount={selectedPost?.likes ?? 0}
       />
     </div>
   );

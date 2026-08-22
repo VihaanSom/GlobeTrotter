@@ -1,8 +1,11 @@
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
+import { useAuthStore } from '@/stores/authStore';
 
 const AuthGuard = () => {
-  // Mock auth state for Phase 1
-  const isAuthenticated = true; // Set to true to allow navigation for now
+  // Phase 1: reads from authStore which is hydrated from localStorage at init.
+  // Until a real login flow exists, the store's isAuthenticated will remain true
+  // as long as an accessToken is present in localStorage (or hardcoded below).
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const location = useLocation();
 
   if (!isAuthenticated) {
