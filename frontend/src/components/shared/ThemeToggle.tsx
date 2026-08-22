@@ -1,9 +1,10 @@
 import { useThemeStore } from '@/stores/themeStore';
+import { THEMES } from '@/config/theme';
 import { SunIcon, MoonIcon } from '@phosphor-icons/react';
 
 const ThemeToggle = () => {
   const { theme, toggleTheme } = useThemeStore();
-  const isDark = theme === 'night';
+  const isDark = theme === THEMES.DARK;
 
   return (
     <button
