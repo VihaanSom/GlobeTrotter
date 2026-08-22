@@ -1,4 +1,4 @@
-import { Trip, User } from "@prisma/client";
+import { Trip, TripShare, User } from "@prisma/client";
 
 declare global {
   namespace Express {
@@ -10,7 +10,7 @@ declare global {
         role: User["role"];
       };
       /** Populated by tripAccess middleware */
-      trip?: Trip;
+      trip?: Trip & { shares?: TripShare[] };
     }
   }
 }
