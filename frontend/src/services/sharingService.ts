@@ -53,6 +53,19 @@ export const sharingService = {
     return response.data?.data !== undefined ? response.data.data : response.data;
   },
 
+  getCommunityTrips: async (params?: { search?: string; page?: number; limit?: number }): Promise<{ data: TripDetail[]; meta?: PaginationMeta }> => {
+    const response = await apiClient.get('/shared', { params });
+    if (response.data?.data !== undefined) {
+      return {
+        data: Array.isArray(response.data.data) ? response.data.data : [],
+        meta: response.data.meta,
+      };
+    }
+    return {
+      data: Array.isArray(response.data) ? response.data : [],
+    };
+  },
+
   getPublicTrip: async (slug: string): Promise<TripDetail> => {
     const response = await apiClient.get(`/shared/${slug}`);
     return response.data?.data !== undefined ? response.data.data : response.data;

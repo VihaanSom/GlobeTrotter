@@ -9,6 +9,9 @@ import * as sharingController from "../controllers/sharing.controller";
 
 const router = Router();
 
+// GET /api/shared (public community trips list)
+router.get("/", sharingController.listPublicTrips);
+
 // GET /api/shared/:slug (public, no auth)
 router.get(
   "/:slug",

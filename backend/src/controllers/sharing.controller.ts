@@ -72,6 +72,23 @@ export async function getSharedWithMe(
   }
 }
 
+export async function listPublicTrips(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await sharingService.listPublicTrips(req.query as any);
+    res.status(200).json({
+      success: true,
+      data: result.data,
+      meta: result.meta,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getPublicTrip(
   req: Request,
   res: Response,
