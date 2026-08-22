@@ -10,6 +10,7 @@ import {
 import * as tripsController from "../controllers/trips.controller";
 import sharingRoutes from "./sharing.routes";
 import { updateTripVisibilitySchema } from "../schemas/sharing.schema";
+import stopsRoutes from "./stops.routes";
 
 const router = Router();
 
@@ -29,8 +30,9 @@ router.get(
   tripsController.list
 );
 
-// Mount sharing routes
+// Mount sharing & stops routes
 router.use("/", sharingRoutes);
+router.use("/", stopsRoutes);
 
 // Get single trip with stops, activities, expenses
 router.get(
