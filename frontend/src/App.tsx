@@ -5,6 +5,7 @@ import AdminGuard from './components/layout/AdminGuard';
 import AppShell from './components/layout/AppShell';
 import PublicLayout from './components/layout/PublicLayout';
 import ToastContainer from './components/ui/ToastContainer';
+import GlobalLoader from './components/ui/GlobalLoader';
 import { useAuthStore } from './stores/authStore';
 import { Role } from './types/models';
 
@@ -36,7 +37,11 @@ function AdminRestrictedUserRoute({ children }: { children: React.ReactNode }) {
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-[60vh]">
-    <span className="loading loading-spinner loading-lg text-primary" />
+    <div className="relative flex items-center justify-center w-20 h-20">
+      <div className="absolute w-16 h-16 border-2 border-primary/40 bg-primary/10 animate-squircle-spin shadow-xl shadow-primary/20" />
+      <div className="absolute w-12 h-12 border border-primary/60 bg-primary/20 animate-squircle-reverse" />
+      <div className="absolute w-6 h-6 bg-primary animate-squircle-pulse shadow-md" />
+    </div>
   </div>
 );
 
@@ -49,6 +54,7 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <GlobalLoader />
       <ToastContainer />
       <Suspense fallback={<PageLoader />}>
         <Routes>

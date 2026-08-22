@@ -27,9 +27,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
           <input
             ref={ref}
-            className={`input input-bordered rounded-xl w-full ${leftIcon ? 'pl-10' : ''} ${
-              rightIcon ? 'pr-10' : ''
-            } ${error ? 'input-error' : ''} ${className}`}
+            className={`input input-bordered rounded-xl w-full transition-colors duration-150 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+              leftIcon ? 'pl-10' : ''
+            } ${rightIcon ? 'pr-10' : ''} ${error ? 'input-error' : ''} ${className}`}
             {...props}
           />
           {rightIcon && (

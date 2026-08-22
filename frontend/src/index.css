@@ -15,6 +15,9 @@
   --rounded-box: 1.5rem;
   --rounded-btn: 9999px;
   --rounded-badge: 9999px;
+  --animation-btn: 0.15s;
+  --animation-input: 0s;
+  --btn-focus-scale: 1;
 }
 
 [data-theme="black"] {
@@ -47,6 +50,34 @@
   .textarea {
     border-radius: 0.75rem !important;
   }
+}
+
+/* ——— Input Focus & Stability (No jarring bounce or scale shifts) ——— */
+.input,
+input,
+select,
+textarea {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  transform: none !important;
+  scale: 1 !important;
+}
+
+.input:focus,
+.input:focus-within,
+input:focus,
+select:focus,
+textarea:focus {
+  transform: none !important;
+  scale: 1 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(0, 121, 108, 0.25) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.input:active,
+input:active {
+  transform: none !important;
+  scale: 1 !important;
 }
 
 /* ——— Font: Outfit ——— */
