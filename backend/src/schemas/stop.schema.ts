@@ -23,6 +23,11 @@ export const createStopSchema = z.object({
           invalid_type_error: "Departure date must be a string",
         })
         .refine(isValidDate, "Invalid departure date format"),
+      budget: z
+        .number({ invalid_type_error: "Budget must be a number" })
+        .min(0, "Budget cannot be negative")
+        .nullable()
+        .optional(),
       notes: z.string().max(1000).nullable().optional(),
     })
     .refine(
@@ -50,6 +55,11 @@ export const updateStopSchema = z.object({
           invalid_type_error: "Departure date must be a string",
         })
         .refine(isValidDate, "Invalid departure date format")
+        .optional(),
+      budget: z
+        .number({ invalid_type_error: "Budget must be a number" })
+        .min(0, "Budget cannot be negative")
+        .nullable()
         .optional(),
       notes: z.string().max(1000).nullable().optional(),
     })

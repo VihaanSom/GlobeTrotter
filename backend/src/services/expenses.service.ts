@@ -33,7 +33,7 @@ export class ExpensesService {
         category: input.category,
         description: input.description.trim(),
         amount: input.amount,
-        currency: input.currency ?? trip.currency ?? "USD",
+        currency: input.currency ?? trip.currency ?? "INR",
         date: new Date(input.date),
       },
       include: {
@@ -169,8 +169,9 @@ export class ExpensesService {
       throw new AppError("Trip not found", 404);
     }
 
-    const totalBudget = trip.totalBudget ?? 0;
-    const currency = trip.currency ?? "USD";
+    const stopBudgetsSum = trip.stops.reduce((sum, stop) => sum + (stop.budget ?? 0), 0);
+    const totalBudget = (trip.totalBudget && trip.totalBudget > 0) ? trip.totalBudget : stopBudgetsSum;
+    const currency = trip.currency ?? "INR";
 
     const breakdown: Record<string, number> = {
       TRANSPORT: 0,

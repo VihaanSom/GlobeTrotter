@@ -289,7 +289,7 @@ const tripSeeds: TripSeed[] = [
     startOffset: -7,
     endOffset: 10,
     totalBudget: 4500,
-    currency: "USD",
+    currency: "INR",
     visibility: "PUBLIC",
     status: "ACTIVE",
     sharedWith: [
@@ -487,7 +487,7 @@ const tripSeeds: TripSeed[] = [
     startOffset: 49,
     endOffset: 57,
     totalBudget: 3800,
-    currency: "USD",
+    currency: "INR",
     visibility: "PUBLIC",
     status: "PLANNED",
     sharedWith: [{ email: "john.doe@example.com", permission: "VIEW" }],
@@ -573,7 +573,7 @@ const tripSeeds: TripSeed[] = [
     startOffset: -139,
     endOffset: -132,
     totalBudget: 2800,
-    currency: "USD",
+    currency: "INR",
     visibility: "PUBLIC",
     status: "COMPLETED",
     stops: [
@@ -657,7 +657,7 @@ const tripSeeds: TripSeed[] = [
     startOffset: -311,
     endOffset: -304,
     totalBudget: 4250,
-    currency: "USD",
+    currency: "INR",
     visibility: "PRIVATE",
     status: "COMPLETED",
     stops: [
@@ -748,7 +748,7 @@ const tripSeeds: TripSeed[] = [
     startOffset: -264,
     endOffset: -255,
     totalBudget: 2200,
-    currency: "USD",
+    currency: "INR",
     visibility: "PUBLIC",
     status: "COMPLETED",
     sharedWith: [{ email: "mia.chen@example.com", permission: "VIEW" }],
@@ -1000,7 +1000,7 @@ async function main() {
           category: e.category,
           description: e.description,
           amount: e.amount,
-          currency: e.currency ?? "USD",
+          currency: e.currency ?? "INR",
           date: day(e.dateOffset),
         })),
       });

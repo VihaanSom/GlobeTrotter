@@ -31,7 +31,7 @@ export const createExpenseSchema = z.object({
       .string()
       .trim()
       .length(3, "Currency must be a 3-letter code")
-      .default("USD")
+      .default("INR")
       .optional(),
     date: z
       .string({

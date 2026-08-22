@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { TrashIcon, DotsSixVertical } from '@phosphor-icons/react';
+import { TrashIcon, DotsSixVertical, FloppyDisk } from '@phosphor-icons/react';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
@@ -10,6 +10,7 @@ import { ActivityCategory, PlacePrediction, TripDetail } from '@/types/models';
 import { tripService } from '@/services/tripService';
 import { stopService } from '@/services/stopService';
 import { activityService } from '@/services/activityService';
+import { useToastStore } from '@/stores/toastStore';
 
 // Helper for generating local IDs
 const genId = () => Math.random().toString(36).substring(2, 9);
@@ -17,6 +18,7 @@ const genId = () => Math.random().toString(36).substring(2, 9);
 const ItineraryBuilderPage = () => {
   const { tripId } = useParams<{ tripId: string }>();
   const navigate = useNavigate();
+  const addToast = useToastStore((s) => s.addToast);
 
   const [trip, setTrip] = useState<TripDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -64,7 +66,7 @@ const ItineraryBuilderPage = () => {
         let realStopId = stop.id;
         if (stop.id.startsWith('stop-')) {
           const created = await stopService.create(tripId, {
-            placeId: stop.placeId,
+            googlePlaceId: stop.placeId,
             arrivalDate: stop.arrivalDate,
             departureDate: stop.departureDate,
             budget: stop.budget,
@@ -72,7 +74,6 @@ const ItineraryBuilderPage = () => {
           realStopId = created.id;
         } else {
           await stopService.update(tripId, stop.id, {
-            placeId: stop.placeId,
             arrivalDate: stop.arrivalDate,
             departureDate: stop.departureDate,
             budget: stop.budget,
@@ -86,6 +87,7 @@ const ItineraryBuilderPage = () => {
             category: act.category,
             startTime: act.startTime || undefined,
             estimatedCost: act.estimatedCost,
+            scheduledDate: act.scheduledDate || stop.arrivalDate,
           };
           if (act.id.startsWith('act-')) {
             await activityService.create(tripId, realStopId, actPayload);
@@ -107,10 +109,11 @@ const ItineraryBuilderPage = () => {
       setTrip(freshTrip);
       setDeletedStops([]);
       setDeletedActivities([]);
-      alert('Itinerary saved successfully!');
-    } catch (err) {
+      addToast('Itinerary saved successfully!', 'success');
+    } catch (err: any) {
       console.error('Failed to save itinerary', err);
-      alert('Failed to save itinerary.');
+      const msg = err.response?.data?.message || 'Failed to save itinerary.';
+      addToast(msg, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -118,13 +121,16 @@ const ItineraryBuilderPage = () => {
 
   const handleAddStop = () => {
     if (!trip) return;
+    const defaultStart = trip.startDate ? trip.startDate.split('T')[0] : new Date().toISOString().split('T')[0];
+    const defaultEnd = trip.endDate ? trip.endDate.split('T')[0] : defaultStart;
+
     const newStop = {
       id: `stop-${genId()}`,
       tripId: trip.id,
       placeId: 'new-place',
       place: { name: 'New Destination', country: '', latitude: 0, longitude: 0 },
-      arrivalDate: '2024-04-20',
-      departureDate: '2024-04-22',
+      arrivalDate: defaultStart,
+      departureDate: defaultEnd,
       sortOrder: trip.stops.length + 1,
       budget: 0,
       notes: null,
@@ -339,11 +345,16 @@ const ItineraryBuilderPage = () => {
                       types="(cities)"
                     />
                   </div>
-                  <Input label="DATE RANGE" value={`${stop.arrivalDate} - ${stop.departureDate}`} readOnly />
                   <Input 
-                    label="BUDGET (USD)" 
-                    type="number"
-                    value={stop.budget ?? ''} 
+                    label="DATE RANGE" 
+                    value={`${stop.arrivalDate?.split('T')[0] || ''} to ${stop.departureDate?.split('T')[0] || ''}`} 
+                    readOnly 
+                  />
+                  <Input 
+                    type="number" 
+                    label="BUDGET (INR)" 
+                    placeholder="e.g. 500" 
+                    value={stop.budget || ''} 
                     onChange={(e) => handleUpdateStopBudget(stop.id, e.target.value)} 
                   />
                 </div>
@@ -458,11 +469,12 @@ const ItineraryBuilderPage = () => {
       <div className="fixed bottom-8 right-8 z-50">
         <Button 
           variant="primary" 
-          className="shadow-2xl px-8 rounded-full" 
+          className="shadow-2xl px-8 rounded-full flex items-center gap-2" 
           onClick={handleSave}
           disabled={isSaving}
         >
-          {isSaving ? <span className="loading loading-spinner loading-sm" /> : '💾 Save Itinerary'}
+          {isSaving ? <span className="loading loading-spinner loading-sm" /> : <FloppyDisk size={20} weight="bold" />} 
+          {isSaving ? 'Saving...' : 'Save Itinerary'}
         </Button>
       </div>
     </div>
