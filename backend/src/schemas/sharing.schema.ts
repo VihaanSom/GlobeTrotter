@@ -49,3 +49,31 @@ export const listSharedTripsQuerySchema = z.object({
 export type ListSharedTripsQuery = z.infer<
   typeof listSharedTripsQuerySchema
 >["query"];
+
+export const updateTripVisibilitySchema = z.object({
+  params: z.object({
+    id: z.string().uuid("Invalid trip ID format"),
+  }),
+  body: z.object({
+    visibility: z.enum(["PRIVATE", "PUBLIC"], {
+      errorMap: () => ({ message: "Visibility must be PRIVATE or PUBLIC" }),
+    }),
+  }),
+});
+
+export type UpdateTripVisibilityInput = z.infer<
+  typeof updateTripVisibilitySchema
+>["body"];
+
+export const getSharedTripBySlugSchema = z.object({
+  params: z.object({
+    slug: z.string().trim().min(1, "Slug is required"),
+  }),
+});
+
+export const copySharedTripSchema = z.object({
+  params: z.object({
+    slug: z.string().trim().min(1, "Slug is required"),
+  }),
+});
+

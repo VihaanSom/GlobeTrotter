@@ -87,3 +87,22 @@ export async function deleteTrip(
     next(error);
   }
 }
+
+export async function updateVisibility(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const tripId = req.params.id as string;
+    const { visibility } = req.body;
+    const updated = await tripsService.updateVisibility(tripId, visibility);
+    res.status(200).json({
+      success: true,
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+

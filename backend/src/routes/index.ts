@@ -4,6 +4,7 @@ import authRoutes from "./auth.routes";
 import userRoutes from "./users.routes";
 import tripRoutes from "./trips.routes";
 import placesRoutes from "./places.routes";
+import sharedRoutes from "./shared.routes";
 
 const router = Router();
 
@@ -34,6 +35,9 @@ router.use("/users", userRoutes);
 router.use("/trips", tripRoutes);
 // Places routes
 router.use("/places", placesRoutes);
+// Public shared routes (/api/shared)
+router.use("/shared", sharedRoutes);
 
 export default router;
+
 

@@ -71,3 +71,39 @@ export async function getSharedWithMe(
     next(error);
   }
 }
+
+export async function getPublicTrip(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const slug = req.params.slug as string;
+    const trip = await sharingService.getPublicTripBySlug(slug);
+    res.status(200).json({
+      success: true,
+      data: trip,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function copyPublicTrip(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const slug = req.params.slug as string;
+    const userId = req.user!.id;
+    const copiedTrip = await sharingService.copyPublicTrip(slug, userId);
+    res.status(201).json({
+      success: true,
+      data: copiedTrip,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
