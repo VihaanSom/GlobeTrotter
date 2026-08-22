@@ -169,7 +169,8 @@ export class ExpensesService {
       throw new AppError("Trip not found", 404);
     }
 
-    const totalBudget = trip.totalBudget ?? 0;
+    const stopBudgetsSum = trip.stops.reduce((sum, stop) => sum + (stop.budget ?? 0), 0);
+    const totalBudget = (trip.totalBudget && trip.totalBudget > 0) ? trip.totalBudget : stopBudgetsSum;
     const currency = trip.currency ?? "INR";
 
     const breakdown: Record<string, number> = {

@@ -253,7 +253,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
               Total Budget
             </span>
             <span className="text-2xl font-extrabold text-base-content">
-              {trip.currency || '$'}{totalBudget.toLocaleString()}
+              {trip.currency || 'INR'} {totalBudget.toLocaleString()}
             </span>
           </div>
 
@@ -262,7 +262,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
               Total Estimated / Spent
             </span>
             <span className="text-2xl font-extrabold text-primary">
-              {trip.currency || '$'}{totalCost.toLocaleString()}
+              {trip.currency || 'INR'} {totalCost.toLocaleString()}
             </span>
           </div>
 
@@ -274,7 +274,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
               {isOver ? 'Over Budget' : 'Remaining Balance'}
             </span>
             <span className="text-2xl font-extrabold">
-              {isOver ? `-${trip.currency || '$'}${overAmount.toLocaleString()}` : `+${trip.currency || '$'}${remaining.toLocaleString()}`}
+              {isOver ? `-${trip.currency || 'INR'} ${overAmount.toLocaleString()}` : `+${trip.currency || 'INR'} ${remaining.toLocaleString()}`}
             </span>
           </div>
         </div>
