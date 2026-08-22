@@ -9,6 +9,15 @@ interface PreviousTripCardProps {
   className?: string;
 }
 
+const formatDate = (dateString?: string) => {
+  if (!dateString) return '';
+  try {
+    return new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch (e) {
+    return dateString;
+  }
+};
+
 const PreviousTripCard: React.FC<PreviousTripCardProps> = ({
   trip,
   onClick,
@@ -27,7 +36,7 @@ const PreviousTripCard: React.FC<PreviousTripCardProps> = ({
         <h4 className="font-bold truncate text-base-content">{trip.title}</h4>
         <div className="flex items-center gap-1.5 text-xs text-base-content/60 mt-1 mb-2">
           <CalendarBlankIcon weight="duotone" />
-          <span>{trip.startDate} - {trip.endDate}</span>
+          <span>{formatDate(trip.startDate)} - {formatDate(trip.endDate)}</span>
         </div>
         <button onClick={onClick} className="text-primary text-xs font-semibold hover:underline">
           View itinerary details

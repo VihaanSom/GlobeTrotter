@@ -15,6 +15,15 @@ interface TripCardProps {
   className?: string;
 }
 
+const formatDate = (dateString?: string) => {
+  if (!dateString) return '';
+  try {
+    return new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch (e) {
+    return dateString;
+  }
+};
+
 const TripCard: React.FC<TripCardProps> = ({
   trip,
   variant,
@@ -46,13 +55,13 @@ const TripCard: React.FC<TripCardProps> = ({
         
         {variant === 'upcoming' && (
           <p className="text-sm text-base-content/60 mt-1">
-            {trip.startDate} - {trip.endDate} • {trip.stopCount} stops planned
+            {formatDate(trip.startDate)} - {formatDate(trip.endDate)} • {trip.stopCount} stops planned
           </p>
         )}
         
         {variant === 'completed' && (
           <p className="text-sm text-base-content/60 mt-1">
-            {trip.startDate} - {trip.endDate}
+            {formatDate(trip.startDate)} - {formatDate(trip.endDate)}
           </p>
         )}
       </div>

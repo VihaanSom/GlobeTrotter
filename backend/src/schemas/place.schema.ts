@@ -70,3 +70,17 @@ export const photoQuerySchema = z.object({
 export type AutocompleteQuery = z.infer<typeof autocompleteQuerySchema>["query"];
 export type NearbyPlacesQuery = z.infer<typeof nearbyPlacesQuerySchema>["query"];
 export type PhotoQuery = z.infer<typeof photoQuerySchema>["query"];
+
+export const textSearchQuerySchema = z.object({
+  query: z.object({
+    q: z
+      .string({
+        required_error: "Search query 'q' is required",
+        invalid_type_error: "Search query must be a string",
+      })
+      .trim()
+      .min(2, "Search query must be at least 2 characters"),
+  }),
+});
+
+export type TextSearchQuery = z.infer<typeof textSearchQuerySchema>["query"];

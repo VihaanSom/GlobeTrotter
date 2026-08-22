@@ -39,6 +39,73 @@ export class PlacesService {
     }
   }
 
+  async textSearch(query: string) {
+    try {
+      const response = await googleMapsClient.textSearch({
+        params: {
+          query,
+          key: env.GOOGLE_MAPS_API_KEY,
+        },
+      });
+
+      const results = response.data.results || [];
+      
+      // We map and cache them sequentially to avoid overwhelming the db connection pool
+      const places = [];
+      for (const result of results) {
+        if (!result.place_id) continue;
+        
+        let city: string | null = null;
+        let country: string | null = null;
+        // textSearch doesn't return address_components usually, but we can try to extract from formatted_address
+        if (result.formatted_address) {
+          const parts = result.formatted_address.split(", ");
+          if (parts.length >= 2) {
+            country = parts[parts.length - 1];
+            city = parts[parts.length - 2].replace(/\d+/g, "").trim();
+          }
+        }
+
+        const place = await prisma.place.upsert({
+          where: { googlePlaceId: result.place_id },
+          update: {
+            name: (result.name || "Unknown").substring(0, 200),
+            formattedAddress: result.formatted_address ? result.formatted_address.substring(0, 300) : null,
+            city: city ? city.substring(0, 50) : null,
+            country: country ? country.substring(0, 50) : null,
+            latitude: result.geometry?.location?.lat ?? 0,
+            longitude: result.geometry?.location?.lng ?? 0,
+            photoRef: result.photos?.[0]?.photo_reference ?? null,
+            types: result.types ?? [],
+            rating: result.rating ?? null,
+            priceLevel: result.price_level ?? null,
+            cachedAt: new Date(),
+          },
+          create: {
+            googlePlaceId: result.place_id,
+            name: (result.name || "Unknown").substring(0, 200),
+            formattedAddress: result.formatted_address ? result.formatted_address.substring(0, 300) : null,
+            city: city ? city.substring(0, 50) : null,
+            country: country ? country.substring(0, 50) : null,
+            latitude: result.geometry?.location?.lat ?? 0,
+            longitude: result.geometry?.location?.lng ?? 0,
+            photoRef: result.photos?.[0]?.photo_reference ?? null,
+            types: result.types ?? [],
+            rating: result.rating ?? null,
+            priceLevel: result.price_level ?? null,
+          },
+        });
+        places.push(place);
+      }
+
+      return places.filter(Boolean);
+    } catch (error: any) {
+      if (error instanceof AppError) throw error;
+      console.error("Google Places TextSearch error:", error?.message || error);
+      throw new AppError("Failed to perform text search", 400);
+    }
+  }
+
   async getOrFetchPlaceByGoogleId(googlePlaceId: string) {
     // 1. Check local cache first
     const cached = await prisma.place.findUnique({
@@ -160,49 +227,49 @@ export class PlacesService {
         (r) => typeof r.place_id === "string" && r.place_id.length > 0
       );
 
-      const savedPlaces = await Promise.all(
-        results.map(async (result) => {
-          const googlePlaceId = result.place_id as string;
-          const name = (result.name || "Unknown Place").substring(0, 200);
-          const formattedAddress = (
-            result.vicinity ||
-            result.formatted_address ||
-            ""
-          ).substring(0, 300);
-          const latitude = result.geometry?.location?.lat ?? 0;
-          const longitude = result.geometry?.location?.lng ?? 0;
-          const photoRef = result.photos?.[0]?.photo_reference ?? null;
-          const types = result.types ?? [];
-          const rating = result.rating ?? null;
-          const priceLevel = result.price_level ?? null;
+      const savedPlaces = [];
+      for (const result of results) {
+        const googlePlaceId = result.place_id as string;
+        const name = (result.name || "Unknown Place").substring(0, 200);
+        const formattedAddress = (
+          result.vicinity ||
+          result.formatted_address ||
+          ""
+        ).substring(0, 300);
+        const latitude = result.geometry?.location?.lat ?? 0;
+        const longitude = result.geometry?.location?.lng ?? 0;
+        const photoRef = result.photos?.[0]?.photo_reference ?? null;
+        const types = result.types ?? [];
+        const rating = result.rating ?? null;
+        const priceLevel = result.price_level ?? null;
 
-          return prisma.place.upsert({
-            where: { googlePlaceId },
-            update: {
-              name,
-              formattedAddress: formattedAddress || null,
-              latitude,
-              longitude,
-              photoRef,
-              types,
-              rating,
-              priceLevel,
-              cachedAt: new Date(),
-            },
-            create: {
-              googlePlaceId,
-              name,
-              formattedAddress: formattedAddress || null,
-              latitude,
-              longitude,
-              photoRef,
-              types,
-              rating,
-              priceLevel,
-            },
-          });
-        })
-      );
+        const place = await prisma.place.upsert({
+          where: { googlePlaceId },
+          update: {
+            name,
+            formattedAddress: formattedAddress || null,
+            latitude,
+            longitude,
+            photoRef,
+            types,
+            rating,
+            priceLevel,
+            cachedAt: new Date(),
+          },
+          create: {
+            googlePlaceId,
+            name,
+            formattedAddress: formattedAddress || null,
+            latitude,
+            longitude,
+            photoRef,
+            types,
+            rating,
+            priceLevel,
+          },
+        });
+        savedPlaces.push(place);
+      }
 
       return savedPlaces;
     } catch (error: any) {

@@ -31,6 +31,8 @@ import { CreateExpenseRequest } from '@/types/api';
 import expensesService from '@/services/expensesService';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 interface TripBudgetModalProps {
   isOpen: boolean;
@@ -82,8 +84,8 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
   const [formCategory, setFormCategory] = useState<ExpenseCategory>(ExpenseCategory.TRANSPORT);
   const [formDescription, setFormDescription] = useState('');
   const [formAmount, setFormAmount] = useState<string>('');
-  const [formDate, setFormDate] = useState<string>(
-    trip.startDate ? trip.startDate.split('T')[0] : new Date().toISOString().split('T')[0]
+  const [formDate, setFormDate] = useState<Date | null>(
+    trip.startDate ? new Date(trip.startDate) : new Date()
   );
   const [formStopId, setFormStopId] = useState<string>('');
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
@@ -113,7 +115,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
     setFormCategory(ExpenseCategory.TRANSPORT);
     setFormDescription('');
     setFormAmount('');
-    setFormDate(trip.startDate ? trip.startDate.split('T')[0] : new Date().toISOString().split('T')[0]);
+    setFormDate(trip.startDate ? new Date(trip.startDate) : new Date());
     setFormStopId('');
     setEditingExpenseId(null);
     setErrorMsg(null);
@@ -124,7 +126,7 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
     setFormCategory(expense.category);
     setFormDescription(expense.description);
     setFormAmount(expense.amount.toString());
-    setFormDate(expense.date ? expense.date.split('T')[0] : '');
+    setFormDate(expense.date ? new Date(expense.date) : null);
     setFormStopId(expense.stopId || '');
     setActiveTab('add');
   };
@@ -160,11 +162,13 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
       return;
     }
 
+    const dateStr = `${formDate.getFullYear()}-${String(formDate.getMonth() + 1).padStart(2, '0')}-${String(formDate.getDate()).padStart(2, '0')}`;
+
     const payload: CreateExpenseRequest = {
       category: formCategory,
       description: formDescription.trim(),
       amount: amountNum,
-      date: formDate,
+      date: dateStr,
       stopId: formStopId ? formStopId : undefined,
       currency: trip.currency || 'INR',
     };
@@ -575,11 +579,12 @@ export const TripBudgetModal: React.FC<TripBudgetModalProps> = ({
 
                 <div>
                   <label className="label text-xs font-bold uppercase text-base-content/60">Date</label>
-                  <input
-                    type="date"
+                  <DatePicker
+                    selected={formDate}
+                    onChange={(date: Date | null) => setFormDate(date)}
+                    placeholderText="Select date"
                     className="input input-bordered w-full rounded-xl"
-                    value={formDate}
-                    onChange={(e) => setFormDate(e.target.value)}
+                    dateFormat="MMM d, yyyy"
                     required
                   />
                 </div>

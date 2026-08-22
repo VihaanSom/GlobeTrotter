@@ -6,10 +6,19 @@ import {
   getPlaceByGoogleIdSchema,
   nearbyPlacesQuerySchema,
   photoQuerySchema,
+  textSearchQuerySchema,
 } from "../schemas/place.schema";
 import * as placesController from "../controllers/places.controller";
 
 const router = Router();
+
+// Text search
+router.get(
+  "/search",
+  authenticate,
+  validate(textSearchQuerySchema),
+  placesController.textSearch
+);
 
 // Autocomplete suggestions
 router.get(

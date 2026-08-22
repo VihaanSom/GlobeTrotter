@@ -4,7 +4,25 @@ import {
   AutocompleteQuery,
   NearbyPlacesQuery,
   PhotoQuery,
+  TextSearchQuery,
 } from "../schemas/place.schema";
+
+export async function textSearch(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { q } = req.query as unknown as TextSearchQuery;
+    const places = await placesService.textSearch(q);
+    res.status(200).json({
+      success: true,
+      data: places,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function autocomplete(
   req: Request,
