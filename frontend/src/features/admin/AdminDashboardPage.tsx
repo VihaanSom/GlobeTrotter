@@ -5,7 +5,7 @@ import Badge from '@/components/ui/Badge';
 import ProgressBar from '@/components/ui/ProgressBar';
 import { mockAdminAnalytics } from '@/mock/admin';
 
-const COLORS = ['#00B4D8', '#FF7F50', '#FFD700']; // teal, coral, gold
+const COLORS = ['#00796C', '#FF7F50', '#FFD700']; // brand green, coral, gold
 
 const AdminDashboardPage = () => {
   const [activeTab, setActiveTab] = useState<'users' | 'cities' | 'activities' | 'trends'>('users');
@@ -115,14 +115,14 @@ const AdminDashboardPage = () => {
               <AreaChart data={monthlyActiveUsers} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00B4D8" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#00B4D8" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#00796C" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#00796C" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Area type="monotone" dataKey="value" stroke="#00B4D8" strokeWidth={3} fillOpacity={1} fill="url(#colorUsers)" />
+                <Area type="monotone" dataKey="value" stroke="#00796C" strokeWidth={3} fillOpacity={1} fill="url(#colorUsers)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

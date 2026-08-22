@@ -1,9 +1,18 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: cupcake --default, night --prefersdark;
+  themes: cupcake --default, black --prefersdark;
 }
 
+/* ——— Primary color override: #00796C for both themes ——— */
+[data-theme="cupcake"] {
+  --color-primary: #00796C;
+  --color-primary-content: #ffffff;
+}
 
+[data-theme="black"] {
+  --color-primary: #00796C;
+  --color-primary-content: #ffffff;
+}
 /* ——— Global: Pill-shaped buttons ——— */
 @layer base {
   .btn {

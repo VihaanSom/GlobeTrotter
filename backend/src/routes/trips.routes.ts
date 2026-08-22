@@ -5,10 +5,15 @@ import { validate } from "../middleware/validate.middleware";
 import {
   createTripSchema,
   updateTripSchema,
+  updateTripStatusSchema,
   listTripsQuerySchema,
 } from "../schemas/trip.schema";
 import * as tripsController from "../controllers/trips.controller";
 import sharingRoutes from "./sharing.routes";
+import { updateTripVisibilitySchema } from "../schemas/sharing.schema";
+import stopsRoutes from "./stops.routes";
+import stopActivitiesRoutes from "./stop-activities.routes";
+import expensesRoutes from "./expenses.routes";
 
 const router = Router();
 
@@ -28,8 +33,11 @@ router.get(
   tripsController.list
 );
 
-// Mount sharing routes
+// Mount sharing, stops, activities & expenses routes
 router.use("/", sharingRoutes);
+router.use("/", stopsRoutes);
+router.use("/", stopActivitiesRoutes);
+router.use("/", expensesRoutes);
 
 // Get single trip with stops, activities, expenses
 router.get(
@@ -37,6 +45,24 @@ router.get(
   authenticate,
   requireTripAccess("VIEW"),
   tripsController.getById
+);
+
+// Update trip status (owner only)
+router.patch(
+  "/:id/status",
+  authenticate,
+  requireTripAccess("OWNER"),
+  validate(updateTripStatusSchema),
+  tripsController.updateStatus
+);
+
+// Update trip visibility (owner only)
+router.patch(
+  "/:id/visibility",
+  authenticate,
+  requireTripAccess("OWNER"),
+  validate(updateTripVisibilitySchema),
+  tripsController.updateVisibility
 );
 
 // Update trip
@@ -55,6 +81,7 @@ router.delete(
   requireTripAccess("OWNER"),
   tripsController.deleteTrip
 );
+
 
 export default router;
 

@@ -203,6 +203,151 @@ export class SharingService {
       },
     };
   }
+
+  async getPublicTripBySlug(slug: string) {
+    const trip = await prisma.trip.findUnique({
+      where: { shareSlug: slug },
+      include: {
+        stops: {
+          orderBy: {
+            sortOrder: "asc",
+          },
+          include: {
+            place: true,
+            stopActivities: {
+              orderBy: [
+                { scheduledDate: "asc" },
+                { startTime: "asc" },
+              ],
+              include: {
+                place: true,
+              },
+            },
+          },
+        },
+        expenses: {
+          orderBy: {
+            date: "asc",
+          },
+        },
+      },
+    });
+
+    if (!trip || trip.visibility !== "PUBLIC") {
+      throw new AppError("Trip not found or is private", 404);
+    }
+
+    return trip;
+  }
+
+  async copyPublicTrip(slug: string, currentUserId: string) {
+    const sourceTrip = await prisma.trip.findUnique({
+      where: { shareSlug: slug },
+      include: {
+        stops: {
+          orderBy: { sortOrder: "asc" },
+          include: {
+            stopActivities: {
+              orderBy: [
+                { scheduledDate: "asc" },
+                { startTime: "asc" },
+              ],
+            },
+          },
+        },
+      },
+    });
+
+    if (!sourceTrip || sourceTrip.visibility !== "PUBLIC") {
+      throw new AppError("Trip not found or is private", 404);
+    }
+
+    const { generateShareSlug } = await import("../lib/slug");
+
+    let shareSlug = generateShareSlug();
+    let attempts = 0;
+    while (attempts < 5) {
+      const existingSlug = await prisma.trip.findUnique({
+        where: { shareSlug },
+      });
+      if (!existingSlug) break;
+      shareSlug = generateShareSlug();
+      attempts++;
+    }
+
+    const clonedTrip = await prisma.$transaction(async (tx) => {
+      const newTrip = await tx.trip.create({
+        data: {
+          userId: currentUserId,
+          title: sourceTrip.title,
+          description: sourceTrip.description,
+          coverImageUrl: sourceTrip.coverImageUrl,
+          startDate: sourceTrip.startDate,
+          endDate: sourceTrip.endDate,
+          totalBudget: sourceTrip.totalBudget,
+          currency: sourceTrip.currency,
+          visibility: "PRIVATE",
+          shareSlug,
+          status: "DRAFT",
+        },
+      });
+
+      for (const stop of sourceTrip.stops) {
+        const newStop = await tx.stop.create({
+          data: {
+            tripId: newTrip.id,
+            placeId: stop.placeId,
+            arrivalDate: stop.arrivalDate,
+            departureDate: stop.departureDate,
+            sortOrder: stop.sortOrder,
+            notes: stop.notes,
+          },
+        });
+
+        if (stop.stopActivities && stop.stopActivities.length > 0) {
+          await tx.stopActivity.createMany({
+            data: stop.stopActivities.map((act) => ({
+              stopId: newStop.id,
+              placeId: act.placeId,
+              name: act.name,
+              category: act.category,
+              description: act.description,
+              scheduledDate: act.scheduledDate,
+              startTime: act.startTime,
+              endTime: act.endTime,
+              estimatedCost: act.estimatedCost,
+              notes: act.notes,
+            })),
+          });
+        }
+      }
+
+      return await tx.trip.findUnique({
+        where: { id: newTrip.id },
+        include: {
+          stops: {
+            orderBy: { sortOrder: "asc" },
+            include: {
+              place: true,
+              stopActivities: {
+                orderBy: [
+                  { scheduledDate: "asc" },
+                  { startTime: "asc" },
+                ],
+                include: {
+                  place: true,
+                },
+              },
+            },
+          },
+          expenses: true,
+        },
+      });
+    });
+
+    return clonedTrip;
+  }
 }
 
 export const sharingService = new SharingService();
+

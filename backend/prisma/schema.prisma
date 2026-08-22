@@ -65,6 +65,8 @@ model User {
   trips       Trip[]
   tripShares  TripShare[]  @relation("SharedWithUser")
   savedPlaces SavedPlace[]
+
+  @@map("Users")
 }
 
 model Place {

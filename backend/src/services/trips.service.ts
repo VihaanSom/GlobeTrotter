@@ -207,6 +207,111 @@ export class TripsService {
       where: { id: tripId },
     });
   }
+
+  async updateVisibility(tripId: string, visibility: "PRIVATE" | "PUBLIC") {
+    const existing = await prisma.trip.findUnique({
+      where: { id: tripId },
+    });
+
+    if (!existing) {
+      throw new AppError("Trip not found", 404);
+    }
+
+    const updatedTrip = await prisma.trip.update({
+      where: { id: tripId },
+      data: { visibility },
+    });
+
+    return updatedTrip;
+  }
+
+  async updateStatus(
+    tripId: string,
+    targetStatus: "DRAFT" | "PLANNED" | "ACTIVE" | "COMPLETED"
+  ) {
+    const trip = await prisma.trip.findUnique({
+      where: { id: tripId },
+      include: {
+        _count: {
+          select: { stops: true },
+        },
+      },
+    });
+
+    if (!trip) {
+      throw new AppError("Trip not found", 404);
+    }
+
+    if (targetStatus === trip.status) {
+      return {
+        id: trip.id,
+        status: trip.status,
+        updatedAt: trip.updatedAt,
+      };
+    }
+
+    const ALLOWED_TRANSITIONS: Record<
+      "DRAFT" | "PLANNED" | "ACTIVE" | "COMPLETED",
+      ("DRAFT" | "PLANNED" | "ACTIVE" | "COMPLETED")[]
+    > = {
+      DRAFT: ["PLANNED"],
+      PLANNED: ["ACTIVE", "DRAFT"],
+      ACTIVE: ["COMPLETED", "DRAFT"],
+      COMPLETED: ["PLANNED", "DRAFT"],
+    };
+
+    const allowed = ALLOWED_TRANSITIONS[trip.status] || [];
+
+    if (!allowed.includes(targetStatus)) {
+      throw new AppError(
+        `Invalid status transition from ${trip.status} to ${targetStatus}`,
+        400,
+        undefined,
+        allowed
+      );
+    }
+
+    // DRAFT -> PLANNED requires at least 1 stop
+    if (trip.status === "DRAFT" && targetStatus === "PLANNED") {
+      const stopCount = trip._count?.stops ?? 0;
+      if (stopCount < 1) {
+        throw new AppError(
+          "Cannot transition from DRAFT to PLANNED without at least one stop",
+          400,
+          undefined,
+          allowed
+        );
+      }
+    }
+
+    // PLANNED -> ACTIVE requires startDate <= today
+    if (trip.status === "PLANNED" && targetStatus === "ACTIVE") {
+      const today = new Date();
+      today.setHours(23, 59, 59, 999);
+      if (new Date(trip.startDate).getTime() > today.getTime()) {
+        throw new AppError(
+          "Cannot activate trip before its start date",
+          400,
+          undefined,
+          allowed
+        );
+      }
+    }
+
+    const updated = await prisma.trip.update({
+      where: { id: tripId },
+      data: { status: targetStatus },
+      select: {
+        id: true,
+        status: true,
+        updatedAt: true,
+      },
+    });
+
+    return updated;
+  }
 }
 
 export const tripsService = new TripsService();
+
+

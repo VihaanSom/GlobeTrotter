@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import PublicLayout from './components/layout/PublicLayout';
 import AuthGuard from './components/layout/AuthGuard';
@@ -8,7 +8,8 @@ import AdminGuard from './components/layout/AdminGuard';
 
 // Route-level code splitting: each page is its own chunk
 const LoginPage             = lazy(() => import('./features/auth/LoginPage'));
-const RegisterPage          = lazy(() => import('./features/auth/RegisterPage'));
+const SignUpPage            = lazy(() => import('./features/auth/SignUpPage'));
+const ForgotPasswordPage    = lazy(() => import('./features/auth/ForgotPasswordPage'));
 const SharedTripPage        = lazy(() => import('./features/shared/SharedTripPage'));
 const ExplorePage           = lazy(() => import('./features/explore/ExplorePage'));
 const TripListingPage       = lazy(() => import('./features/trips/TripListingPage'));
@@ -36,9 +37,11 @@ function App() {
         <Routes>
           {/* Public routes */}
           <Route element={<PublicLayout />}>
-            <Route path="/login"          element={<LoginPage />} />
-            <Route path="/register"       element={<RegisterPage />} />
-            <Route path="/shared/:slug"   element={<SharedTripPage />} />
+            <Route path="/login"            element={<LoginPage />} />
+            <Route path="/signup"           element={<SignUpPage />} />
+            <Route path="/register"         element={<Navigate to="/signup" replace />} />
+            <Route path="/forgot-password"  element={<ForgotPasswordPage />} />
+            <Route path="/shared/:slug"     element={<SharedTripPage />} />
           </Route>
 
           {/* Authenticated routes */}

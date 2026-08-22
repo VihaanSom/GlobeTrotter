@@ -15,8 +15,13 @@ const getStoredTheme = (): ThemeName => {
   }
 };
 
+const initialTheme = getStoredTheme();
+if (typeof document !== 'undefined') {
+  document.documentElement.setAttribute('data-theme', initialTheme);
+}
+
 export const useThemeStore = create<ThemeState>((set) => ({
-  theme: getStoredTheme(),
+  theme: initialTheme,
   toggleTheme: () =>
     set((state) => {
       const newTheme = state.theme === THEMES.LIGHT ? THEMES.DARK : THEMES.LIGHT;
