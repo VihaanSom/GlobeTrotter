@@ -110,4 +110,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('auth:unauthorized', () => {
     useAuthStore.getState().logout();
   });
+
+  // Automatically initialize auth session on page load
+  useAuthStore.getState().initializeAuth();
 }

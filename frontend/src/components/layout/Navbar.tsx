@@ -31,29 +31,34 @@ const Navbar: React.FC = () => {
     navigate('/login');
   };
 
-  const navLinks = [
-    { label: 'Explore', path: '/', icon: <CompassIcon size={18} weight="duotone" /> },
-    { label: 'My Trips', path: '/trips', icon: <AirplaneTiltIcon size={18} weight="duotone" /> },
-    { label: 'Calendar', path: '/calendar', icon: <CalendarIcon size={18} weight="duotone" /> },
-    { label: 'Search', path: '/search', icon: <MagnifyingGlassIcon size={18} weight="duotone" /> },
-    { label: 'Community', path: '/community', icon: <UsersThreeIcon size={18} weight="duotone" /> },
-    ...(isAdmin
-      ? [{ label: 'Admin', path: '/admin', icon: <ShieldCheckIcon size={18} weight="duotone" /> }]
-      : []),
-  ];
+  // Admins do not have center navigation links
+  const navLinks = isAdmin
+    ? []
+    : [
+        { label: 'Explore', path: '/', icon: <CompassIcon size={18} weight="duotone" /> },
+        { label: 'My Trips', path: '/trips', icon: <AirplaneTiltIcon size={18} weight="duotone" /> },
+        { label: 'Calendar', path: '/calendar', icon: <CalendarIcon size={18} weight="duotone" /> },
+        { label: 'Search', path: '/search', icon: <MagnifyingGlassIcon size={18} weight="duotone" /> },
+        { label: 'Community', path: '/community', icon: <UsersThreeIcon size={18} weight="duotone" /> },
+      ];
 
   return (
     <nav className="bg-base-100/90 backdrop-blur-md border-b border-base-200 sticky top-0 z-40">
       <div className="flex items-center justify-between px-4 sm:px-8 py-3 max-w-screen-xl mx-auto">
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-2.5 text-primary group">
+        <Link to={isAdmin ? '/admin' : '/'} className="flex items-center gap-2.5 text-primary group">
           <div className="p-1.5 bg-primary/10 rounded-xl group-hover:scale-105 transition-transform">
             <GlobeHemisphereWestIcon weight="duotone" size={28} />
           </div>
           <span className="font-black text-xl text-base-content tracking-tight">GlobeTrotter</span>
+          {isAdmin && (
+            <span className="badge badge-warning badge-xs font-bold uppercase tracking-wider text-[10px] text-black">
+              Admin
+            </span>
+          )}
         </Link>
 
-        {/* Center Nav Links */}
+        {/* Center Nav Links (Hidden for Admin) */}
         <div className="hidden lg:flex items-center gap-1">
           {navLinks.map((link) => {
             const isActive =
@@ -65,7 +70,7 @@ const Navbar: React.FC = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
                   isActive
                     ? 'bg-primary text-white shadow-sm'
                     : 'text-base-content/70 hover:text-base-content hover:bg-base-200/60'
@@ -101,35 +106,28 @@ const Navbar: React.FC = () => {
                     {user.firstName} {user.lastName}
                   </div>
                   <div className="text-[11px] text-base-content/50 font-mono truncate">{user.email}</div>
-                  {isAdmin && (
-                    <span className="badge badge-warning badge-xs font-bold mt-1">Admin</span>
-                  )}
                 </li>
 
-                <li>
-                  <Link to="/profile" className="flex items-center gap-2 py-2">
-                    <UserCircleIcon size={18} /> My Profile & Settings
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/trips" className="flex items-center gap-2 py-2">
-                    <AirplaneTiltIcon size={18} /> My Trips
-                  </Link>
-                </li>
-                {isAdmin && (
-                  <li>
-                    <Link to="/admin" className="flex items-center gap-2 py-2 text-warning font-semibold">
-                      <ShieldCheckIcon size={18} /> Admin Dashboard
-                    </Link>
-                  </li>
+                {!isAdmin && (
+                  <>
+                    <li>
+                      <Link to="/profile" className="flex items-center gap-2 py-2">
+                        <UserCircleIcon size={18} /> My Profile & Settings
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/trips" className="flex items-center gap-2 py-2">
+                        <AirplaneTiltIcon size={18} /> My Trips
+                      </Link>
+                    </li>
+                    <div className="divider my-1"></div>
+                  </>
                 )}
-
-                <div className="divider my-1"></div>
 
                 <li>
                   <button
                     onClick={handleSignOut}
-                    className="flex items-center gap-2 py-2 text-error hover:bg-error/10"
+                    className="flex items-center gap-2 py-2 text-error hover:bg-error/10 cursor-pointer"
                   >
                     <SignOutIcon size={18} /> Sign Out
                   </button>

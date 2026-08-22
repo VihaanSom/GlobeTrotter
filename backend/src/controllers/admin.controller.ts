@@ -54,3 +54,18 @@ export async function updateUserRole(
     next(error);
   }
 }
+
+export async function deleteUser(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const userId = req.params.id as string;
+    const currentAdminId = req.user?.id;
+    await adminService.deleteUser(userId, currentAdminId);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}

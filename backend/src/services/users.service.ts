@@ -2,6 +2,7 @@ import { prisma } from "../lib/prisma";
 import { placesService } from "./places.service";
 import { AppError } from "../middleware/error-handler.middleware";
 import { UpdateUserInput } from "../schemas/user.schema";
+import { resolveImageUrl } from "../lib/image-upload";
 
 export const userSelectFields = {
   id: true,
@@ -37,12 +38,17 @@ export class UsersService {
       throw new AppError("User not found", 404);
     }
 
+    let resolvedAvatarUrl = data.avatarUrl;
+    if (data.avatarUrl !== undefined) {
+      resolvedAvatarUrl = await resolveImageUrl(data.avatarUrl, "avatarUrl");
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: {
         ...(data.firstName !== undefined && { firstName: data.firstName }),
         ...(data.lastName !== undefined && { lastName: data.lastName }),
-        ...(data.avatarUrl !== undefined && { avatarUrl: data.avatarUrl }),
+        ...(data.avatarUrl !== undefined && { avatarUrl: resolvedAvatarUrl }),
       },
       select: userSelectFields,
     });
