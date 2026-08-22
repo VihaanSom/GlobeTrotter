@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import authRoutes from "./auth.routes";
+import userRoutes from "./users.routes";
 
 const router = Router();
 
@@ -25,5 +26,8 @@ router.get("/health", async (_req: Request, res: Response) => {
 
 // Auth endpoints (/api/auth)
 router.use("/auth", authRoutes);
+// User routes
+router.use("/users", userRoutes);
 
 export default router;
+

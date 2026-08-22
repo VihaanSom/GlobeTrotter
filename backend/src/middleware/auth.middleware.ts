@@ -13,16 +13,27 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
   }
 
   const token = authHeader.split(" ")[1];
+  if (!token) {
+    res.status(401).json({
+      success: false,
+      message: "Unauthorized: No token provided",
+    });
+    return;
+  }
 
   try {
     const payload = verifyAccessToken(token);
-    req.user = payload;
+    req.user = {
+      id: payload.id,
+      email: payload.email,
+      role: (payload.role as Role) || "USER",
+    };
     next();
-  } catch {
+  } catch (error) {
     res.status(401).json({
       success: false,
       message: "Unauthorized: Invalid or expired token",
     });
     return;
   }
-}
+};
