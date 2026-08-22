@@ -1,52 +1,46 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-
-import PublicLayout from './components/layout/PublicLayout';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AuthGuard from './components/layout/AuthGuard';
-import AppShell from './components/layout/AppShell';
 import AdminGuard from './components/layout/AdminGuard';
+import AppShell from './components/layout/AppShell';
+import PublicLayout from './components/layout/PublicLayout';
 import ToastContainer from './components/ui/ToastContainer';
-import GlobalLoader from './components/ui/GlobalLoader';
 import { useAuthStore } from './stores/authStore';
-import { useLoadingStore } from './stores/loadingStore';
+import { Role } from './types/models';
 
-// Route-level code splitting: each page is its own chunk
-const LoginPage             = lazy(() => import('./features/auth/LoginPage'));
-const SignUpPage            = lazy(() => import('./features/auth/SignUpPage'));
-const ForgotPasswordPage    = lazy(() => import('./features/auth/ForgotPasswordPage'));
-const SharedTripPage        = lazy(() => import('./features/shared/SharedTripPage'));
-const ExplorePage           = lazy(() => import('./features/explore/ExplorePage'));
-const TripListingPage       = lazy(() => import('./features/trips/TripListingPage'));
-const CreateTripPage        = lazy(() => import('./features/trips/CreateTripPage'));
-const ItineraryBuilderPage  = lazy(() => import('./features/trips/ItineraryBuilderPage'));
-const ItineraryViewPage     = lazy(() => import('./features/trips/ItineraryViewPage'));
-const CalendarViewPage      = lazy(() => import('./features/calendar/CalendarViewPage'));
-const CommunityFeedPage     = lazy(() => import('./features/community/CommunityFeedPage'));
-const SearchResultsPage     = lazy(() => import('./features/search/SearchResultsPage'));
-const UserProfilePage       = lazy(() => import('./features/profile/ProfilePage'));
-const AdminDashboardPage    = lazy(() => import('./features/admin/AdminDashboardPage'));
-const NotFoundPage          = lazy(() => import('./features/errors/NotFoundPage'));
+// Lazy-loaded feature pages
+const LoginPage = lazy(() => import('./features/auth/LoginPage'));
+const SignUpPage = lazy(() => import('./features/auth/SignUpPage'));
+const ForgotPasswordPage = lazy(() => import('./features/auth/ForgotPasswordPage'));
+const ExplorePage = lazy(() => import('./features/explore/ExplorePage'));
+const TripListingPage = lazy(() => import('./features/trips/TripListingPage'));
+const CreateTripPage = lazy(() => import('./features/trips/CreateTripPage'));
+const ItineraryBuilderPage = lazy(() => import('./features/trips/ItineraryBuilderPage'));
+const ItineraryViewPage = lazy(() => import('./features/trips/ItineraryViewPage'));
+const CalendarViewPage = lazy(() => import('./features/calendar/CalendarViewPage'));
+const CommunityFeedPage = lazy(() => import('./features/community/CommunityFeedPage'));
+const SearchResultsPage = lazy(() => import('./features/search/SearchResultsPage'));
+const UserProfilePage = lazy(() => import('./features/profile/ProfilePage'));
+const AdminDashboardPage = lazy(() => import('./features/admin/AdminDashboardPage'));
+const SharedTripPage = lazy(() => import('./features/shared/SharedTripPage'));
+const NotFoundPage = lazy(() => import('./features/errors/NotFoundPage'));
 
-/** Route listener that cleans up page-transition loaders seamlessly once new route is ready */
-const RouteTransitionListener = () => {
-  const location = useLocation();
-  const hideLoader = useLoadingStore((s) => s.hideLoader);
+// Route guard to prevent Admins from accessing user features (redirects to /admin)
+function AdminRestrictedUserRoute({ children }: { children: React.ReactNode }) {
+  const user = useAuthStore((s) => s.user);
+  if (user && (user.role === Role.ADMIN || (user.role as string) === 'ADMIN')) {
+    return <Navigate to="/admin" replace />;
+  }
+  return <>{children}</>;
+}
 
-  useEffect(() => {
-    // Give browser a frame to complete DOM paint before clearing loader
-    const timer = setTimeout(() => {
-      hideLoader();
-    }, 80);
-    return () => clearTimeout(timer);
-  }, [location.pathname, hideLoader]);
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-[60vh]">
+    <span className="loading loading-spinner loading-lg text-primary" />
+  </div>
+);
 
-  return null;
-};
-
-/** Full-screen squircle loader shown while a lazy chunk loads */
-const PageLoader = () => <GlobalLoader forceShow={true} message="Loading..." />;
-
-function App() {
+export function App() {
   const initializeAuth = useAuthStore((s) => s.initializeAuth);
 
   useEffect(() => {
@@ -55,32 +49,30 @@ function App() {
 
   return (
     <BrowserRouter>
-      <RouteTransitionListener />
-      <GlobalLoader />
       <ToastContainer />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public routes */}
           <Route element={<PublicLayout />}>
-            <Route path="/login"            element={<LoginPage />} />
-            <Route path="/signup"           element={<SignUpPage />} />
-            <Route path="/register"         element={<Navigate to="/signup" replace />} />
-            <Route path="/forgot-password"  element={<ForgotPasswordPage />} />
-            <Route path="/shared/:slug"     element={<SharedTripPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/register" element={<Navigate to="/signup" replace />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/shared/:slug" element={<SharedTripPage />} />
           </Route>
 
           {/* Authenticated routes */}
           <Route element={<AuthGuard />}>
             <Route element={<AppShell />}>
-              <Route index                                  element={<ExplorePage />} />
-              <Route path="/trips"                          element={<TripListingPage />} />
-              <Route path="/trips/new"                      element={<CreateTripPage />} />
-              <Route path="/trips/:tripId/itinerary"        element={<ItineraryBuilderPage />} />
-              <Route path="/trips/:tripId"                  element={<ItineraryViewPage />} />
-              <Route path="/calendar"                       element={<CalendarViewPage />} />
-              <Route path="/community"                      element={<CommunityFeedPage />} />
-              <Route path="/search"                         element={<SearchResultsPage />} />
-              <Route path="/profile"                        element={<UserProfilePage />} />
+              <Route index element={<AdminRestrictedUserRoute><ExplorePage /></AdminRestrictedUserRoute>} />
+              <Route path="/trips" element={<AdminRestrictedUserRoute><TripListingPage /></AdminRestrictedUserRoute>} />
+              <Route path="/trips/new" element={<AdminRestrictedUserRoute><CreateTripPage /></AdminRestrictedUserRoute>} />
+              <Route path="/trips/:tripId/itinerary" element={<AdminRestrictedUserRoute><ItineraryBuilderPage /></AdminRestrictedUserRoute>} />
+              <Route path="/trips/:tripId" element={<AdminRestrictedUserRoute><ItineraryViewPage /></AdminRestrictedUserRoute>} />
+              <Route path="/calendar" element={<AdminRestrictedUserRoute><CalendarViewPage /></AdminRestrictedUserRoute>} />
+              <Route path="/community" element={<AdminRestrictedUserRoute><CommunityFeedPage /></AdminRestrictedUserRoute>} />
+              <Route path="/search" element={<AdminRestrictedUserRoute><SearchResultsPage /></AdminRestrictedUserRoute>} />
+              <Route path="/profile" element={<AdminRestrictedUserRoute><UserProfilePage /></AdminRestrictedUserRoute>} />
 
               {/* Admin sub-route */}
               <Route element={<AdminGuard />}>

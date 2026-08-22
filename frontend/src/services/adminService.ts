@@ -30,7 +30,7 @@ export const adminService = {
       users: response.data.data,
       meta: response.data.meta || {
         page: params?.page || 1,
-        limit: params?.limit || 20,
+        limit: params?.limit || 10,
         total: response.data.data.length,
       },
     };
@@ -41,6 +41,10 @@ export const adminService = {
       role,
     });
     return response.data.data;
+  },
+
+  deleteUser: async (userId: string): Promise<void> => {
+    await apiClient.delete(`/admin/users/${userId}`);
   },
 };
 

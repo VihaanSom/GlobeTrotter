@@ -51,6 +51,7 @@ export interface Trip {
 export interface TripDetail extends Trip {
   stops: StopWithActivities[];
   expenses: Expense[];
+  user?: Pick<User, 'id' | 'firstName' | 'lastName' | 'email' | 'avatarUrl'> | null;
 }
 
 export interface TripListItem extends Omit<Trip, 'userId' | 'shareSlug'> {

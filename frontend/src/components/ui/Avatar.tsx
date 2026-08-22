@@ -35,7 +35,7 @@ const Avatar: React.FC<AvatarProps> = ({
 
   return (
     <div 
-      className={`relative inline-block ${showUploadOverlay ? 'cursor-pointer group' : ''} ${className}`}
+      className={`relative inline-block rounded-full ${showUploadOverlay ? 'cursor-pointer group' : ''} ${className}`}
       onClick={showUploadOverlay ? onUpload : undefined}
       role={showUploadOverlay ? 'button' : undefined}
       tabIndex={showUploadOverlay ? 0 : undefined}

@@ -27,4 +27,7 @@ router.patch(
   adminController.updateUserRole
 );
 
+// DELETE /api/admin/users/:id
+router.delete("/users/:id", adminController.deleteUser);
+
 export default router;

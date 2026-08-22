@@ -20,7 +20,13 @@ export const updateUserSchema = z.object({
       .optional(),
     avatarUrl: z
       .union([
-        z.string().url("Invalid avatar URL format").max(500, "Avatar URL cannot exceed 500 characters"),
+        z
+          .string()
+          .max(7_000_000, "Avatar image is too large")
+          .refine(
+            (val) => /^https?:\/\//i.test(val) || /^data:image\/(jpeg|png|webp|gif);base64,/i.test(val),
+            "avatarUrl must be an http(s) URL or a base64 image data URL"
+          ),
         z.literal(""),
         z.null(),
       ])
