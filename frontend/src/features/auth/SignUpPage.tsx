@@ -8,6 +8,8 @@ import Card from '@/components/ui/Card';
 import { useAuthStore } from '@/stores/authStore';
 import { Role } from '@/types/models';
 
+import { authService } from '@/services/authService';
+
 const SignUpPage = () => {
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
@@ -49,7 +51,7 @@ const SignUpPage = () => {
     }
   };
 
-  const handleSignUp = (e: React.FormEvent) => {
+  const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -72,25 +74,22 @@ const SignUpPage = () => {
 
     setIsLoading(true);
 
-    // Mock sign up simulation
-    setTimeout(() => {
-      login({
-        user: {
-          id: 'user-new',
-          email,
-          firstName,
-          lastName,
-          avatarUrl: avatarPreview || null,
-          role: Role.USER,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-        accessToken: 'mock-access-token',
-        refreshToken: 'mock-refresh-token',
+    try {
+      const res = await authService.signup({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+        avatarUrl: avatarPreview || undefined,
       });
-      setIsLoading(false);
+      login(res);
       navigate('/');
-    }, 1000);
+    } catch (err: any) {
+      console.error('Signup error:', err);
+      setError(err.response?.data?.message || 'Failed to create account. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

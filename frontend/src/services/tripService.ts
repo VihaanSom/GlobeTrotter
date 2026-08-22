@@ -4,27 +4,28 @@ import { TripListItem, TripDetail, StopWithActivities, Expense } from '@/types/m
 
 export const tripService = {
   getAll: async (): Promise<TripListItem[]> => {
-    const response = await apiClient.get<TripListItem[]>('/trips');
-    return response.data;
+    const response = await apiClient.get('/trips');
+    const result = response.data?.data !== undefined ? response.data.data : response.data;
+    return Array.isArray(result) ? result : [];
   },
 
   getById: async (id: string): Promise<TripDetail> => {
-    const response = await apiClient.get<TripDetail>(`/trips/${id}`);
-    return response.data;
+    const response = await apiClient.get(`/trips/${id}`);
+    return response.data?.data !== undefined ? response.data.data : response.data;
   },
 
   create: async (payload: Partial<TripDetail>): Promise<TripDetail> => {
-    const response = await apiClient.post<TripDetail>('/trips', payload);
-    return response.data;
+    const response = await apiClient.post('/trips', payload);
+    return response.data?.data !== undefined ? response.data.data : response.data;
   },
 
   addStop: async (tripId: string, payload: Partial<StopWithActivities>): Promise<StopWithActivities> => {
-    const response = await apiClient.post<StopWithActivities>(`/trips/${tripId}/stops`, payload);
-    return response.data;
+    const response = await apiClient.post(`/trips/${tripId}/stops`, payload);
+    return response.data?.data !== undefined ? response.data.data : response.data;
   },
 
   addExpense: async (tripId: string, payload: Partial<Expense>): Promise<Expense> => {
-    const response = await apiClient.post<Expense>(`/trips/${tripId}/expenses`, payload);
-    return response.data;
-  }
+    const response = await apiClient.post(`/trips/${tripId}/expenses`, payload);
+    return response.data?.data !== undefined ? response.data.data : response.data;
+  },
 };

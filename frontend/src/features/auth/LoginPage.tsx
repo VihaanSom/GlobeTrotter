@@ -1,32 +1,38 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { GlobeHemisphereWestIcon } from '@phosphor-icons/react';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { GlobeHemisphereWestIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useAuthStore } from '@/stores/authStore';
-import { mockCurrentUser } from '@/mock/users';
+import { authService } from '@/services/authService';
 
-const LoginPage = () => {
+export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const login = useAuthStore(state => state.login);
+  const location = useLocation();
+  const login = useAuthStore((state) => state.login);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setIsLoading(true);
-    // Mock login delay
-    setTimeout(() => {
-      login({
-        user: mockCurrentUser,
-        accessToken: 'mock-token',
-        refreshToken: 'mock-refresh',
-      });
-      navigate('/');
+
+    try {
+      const res = await authService.login({ email, password });
+      login(res);
+      const redirectPath = (location.state as any)?.redirect || '/';
+      navigate(redirectPath);
+    } catch (err: any) {
+      console.error('Login error:', err);
+      setError(err.response?.data?.message || 'Invalid email or password. Please try again.');
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -40,39 +46,46 @@ const LoginPage = () => {
             </div>
             <h1 className="text-2xl font-bold text-base-content">GlobeTrotter</h1>
           </div>
-          
-          <Input 
-            label="EMAIL ADDRESS" 
+
+          {error && (
+            <div className="alert alert-error text-xs rounded-xl py-2.5 shadow-xs">
+              <WarningCircleIcon size={18} />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <Input
+            label="EMAIL ADDRESS"
             type="email"
             placeholder="you@example.com"
             value={email}
-            onChange={e => setEmail(e.target.value)}
-            required 
+            onChange={(e) => setEmail(e.target.value)}
+            required
           />
-          
+
           <div>
-            <Input 
-              label="PASSWORD" 
+            <Input
+              label="PASSWORD"
               type="password"
               placeholder="••••••••"
               value={password}
-              onChange={e => setPassword(e.target.value)}
-              required 
+              onChange={(e) => setPassword(e.target.value)}
+              required
             />
             <div className="flex justify-end mt-1.5">
-              <Link 
-                to="/forgot-password" 
+              <Link
+                to="/forgot-password"
                 className="text-xs font-semibold text-primary hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
           </div>
-          
-          <Button 
-            type="submit" 
-            variant="primary" 
-            size="lg" 
+
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
             className="w-full mt-2"
             isLoading={isLoading}
           >

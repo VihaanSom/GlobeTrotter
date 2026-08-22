@@ -22,13 +22,13 @@ interface AuthResponse {
 
 export const authService = {
   login: async (payload: LoginPayload): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>('/auth/login', payload);
-    return response.data;
+    const response = await apiClient.post('/auth/login', payload);
+    return response.data?.data !== undefined ? response.data.data : response.data;
   },
 
   signup: async (payload: SignupPayload): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>('/auth/signup', payload);
-    return response.data;
+    const response = await apiClient.post('/auth/signup', payload);
+    return response.data?.data !== undefined ? response.data.data : response.data;
   },
 
   register: async (payload: SignupPayload): Promise<AuthResponse> => {
@@ -36,7 +36,7 @@ export const authService = {
   },
 
   me: async (): Promise<User> => {
-    const response = await apiClient.get<User>('/auth/me');
-    return response.data;
-  }
+    const response = await apiClient.get('/auth/me');
+    return response.data?.data !== undefined ? response.data.data : response.data;
+  },
 };

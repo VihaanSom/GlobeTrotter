@@ -1,29 +1,48 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SearchWithFilters from '@/components/shared/SearchWithFilters';
 import TripCard from './components/TripCard';
-import { mockTrips } from '@/mock/trips';
-import { TripStatus } from '@/types/models';
+import { tripService } from '@/services/tripService';
+import { TripListItem, TripStatus } from '@/types/models';
 
-const TripListingPage = () => {
+export const TripListingPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   const [groupBy, setGroupBy] = useState('status');
   const [filterBy, setFilterBy] = useState('all');
   const [sortBy, setSortBy] = useState('date-desc');
+  const [trips, setTrips] = useState<TripListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchTrips();
+  }, []);
+
+  const fetchTrips = async () => {
+    try {
+      setLoading(true);
+      const res = await tripService.getAll();
+      const list = Array.isArray(res) ? res : ((res as any)?.data || []);
+      setTrips(list);
+    } catch (err) {
+      console.error('Failed to fetch trips:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const processedTrips = useMemo(() => {
-    let result = [...mockTrips];
+    let result = [...trips];
 
     // Filter by search
     if (searchValue.trim()) {
       const q = searchValue.toLowerCase();
-      result = result.filter(t => t.title.toLowerCase().includes(q));
+      result = result.filter((t) => t.title.toLowerCase().includes(q));
     }
 
     // Filter by status
     if (filterBy !== 'all') {
-      result = result.filter(t => t.status === filterBy);
+      result = result.filter((t) => t.status === filterBy);
     }
 
     // Sort
@@ -41,7 +60,7 @@ const TripListingPage = () => {
     });
 
     return result;
-  }, [searchValue, filterBy, sortBy]);
+  }, [trips, searchValue, filterBy, sortBy]);
 
   // Grouping
   const { ongoingTrips, upcomingTrips, completedTrips, flatTrips } = useMemo(() => {
@@ -49,16 +68,15 @@ const TripListingPage = () => {
       return { ongoingTrips: [], upcomingTrips: [], completedTrips: [], flatTrips: processedTrips };
     }
 
-    const ongoing: typeof mockTrips = [];
-    const upcoming: typeof mockTrips = [];
-    const completed: typeof mockTrips = [];
-    
+    const ongoing: TripListItem[] = [];
+    const upcoming: TripListItem[] = [];
+    const completed: TripListItem[] = [];
+
     for (const t of processedTrips) {
-      if (t.status === TripStatus.ACTIVE)     ongoing.push(t);
-      else if (t.status === TripStatus.PLANNED)   upcoming.push(t);
+      if (t.status === TripStatus.ACTIVE) ongoing.push(t);
+      else if (t.status === TripStatus.PLANNED) upcoming.push(t);
       else if (t.status === TripStatus.COMPLETED) completed.push(t);
-      // Drafts can go into upcoming or flat
-      else upcoming.push(t);
+      else upcoming.push(t); // Drafts
     }
     return { ongoingTrips: ongoing, upcomingTrips: upcoming, completedTrips: completed, flatTrips: [] };
   }, [processedTrips, groupBy]);
@@ -74,106 +92,122 @@ const TripListingPage = () => {
         <p className="text-base-content/60">Manage your planned and completed itineraries.</p>
       </div>
 
-      <SearchWithFilters 
+      <SearchWithFilters
         searchPlaceholder="Search your planned or previous itineraries..."
         searchValue={searchValue}
         onSearchChange={setSearchValue}
         groupBy={{
           options: [
             { label: 'Group by: Status', value: 'status' },
-            { label: 'Group by: None', value: 'none' }
+            { label: 'Group by: None', value: 'none' },
           ],
           value: groupBy,
-          onChange: setGroupBy
+          onChange: setGroupBy,
         }}
         filter={{
           options: [
             { label: 'Filter: All Trips', value: 'all' },
             { label: 'Status: Active', value: TripStatus.ACTIVE },
             { label: 'Status: Planned', value: TripStatus.PLANNED },
-            { label: 'Status: Completed', value: TripStatus.COMPLETED }
+            { label: 'Status: Completed', value: TripStatus.COMPLETED },
           ],
           value: filterBy,
-          onChange: setFilterBy
+          onChange: setFilterBy,
         }}
         sortBy={{
           options: [
             { label: 'Sort by: Date (Newest)', value: 'date-desc' },
             { label: 'Sort by: Date (Oldest)', value: 'date-asc' },
-            { label: 'Sort by: Title (A-Z)', value: 'title-asc' }
+            { label: 'Sort by: Title (A-Z)', value: 'title-asc' },
           ],
           value: sortBy,
-          onChange: setSortBy
+          onChange: setSortBy,
         }}
       />
 
-      {groupBy === 'none' && flatTrips.length > 0 && (
-        <section>
-          <div className="flex flex-col gap-4">
-            {flatTrips.map(trip => (
-              <TripCard 
-                key={trip.id} 
-                trip={trip} 
-                variant={trip.status === TripStatus.COMPLETED ? 'completed' : trip.status === TripStatus.ACTIVE ? 'ongoing' : 'upcoming'}
-                onAction={() => handleTripAction(trip.id, trip.status === TripStatus.COMPLETED ? '' : '/itinerary')}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {groupBy === 'status' && ongoingTrips.length > 0 && (
-        <section>
-          <h2 className="text-xl font-bold mb-4">Ongoing Trips</h2>
-          <div className="flex flex-col gap-4">
-            {ongoingTrips.map(trip => (
-              <TripCard 
-                key={trip.id} 
-                trip={trip} 
-                variant="ongoing"
-                onAction={() => handleTripAction(trip.id, '/itinerary')}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {groupBy === 'status' && upcomingTrips.length > 0 && (
-        <section>
-          <h2 className="text-xl font-bold mb-4">Upcoming Trips</h2>
-          <div className="flex flex-col gap-4">
-            {upcomingTrips.map(trip => (
-              <TripCard 
-                key={trip.id} 
-                trip={trip} 
-                variant="upcoming"
-                onAction={() => handleTripAction(trip.id, '/itinerary')}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {groupBy === 'status' && completedTrips.length > 0 && (
-        <section>
-          <h2 className="text-xl font-bold mb-4">Completed Trips</h2>
-          <div className="flex flex-col gap-4">
-            {completedTrips.map(trip => (
-              <TripCard 
-                key={trip.id} 
-                trip={trip} 
-                variant="completed"
-                onAction={() => handleTripAction(trip.id, '')}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {processedTrips.length === 0 && (
-        <div className="text-center py-20">
-          <p className="text-base-content/60 text-lg">No trips found matching your criteria.</p>
+      {loading ? (
+        <div className="py-20 text-center flex flex-col items-center gap-3">
+          <span className="loading loading-spinner loading-lg text-primary"></span>
+          <p className="text-sm text-base-content/60 font-semibold">Loading your trips...</p>
         </div>
+      ) : (
+        <>
+          {groupBy === 'none' && flatTrips.length > 0 && (
+            <section>
+              <div className="flex flex-col gap-4">
+                {flatTrips.map((trip) => (
+                  <TripCard
+                    key={trip.id}
+                    trip={trip}
+                    variant={
+                      trip.status === TripStatus.COMPLETED
+                        ? 'completed'
+                        : trip.status === TripStatus.ACTIVE
+                        ? 'ongoing'
+                        : 'upcoming'
+                    }
+                    onAction={() => handleTripAction(trip.id, '')}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {groupBy === 'status' && ongoingTrips.length > 0 && (
+            <section>
+              <h2 className="text-xl font-bold mb-4">Ongoing Trips</h2>
+              <div className="flex flex-col gap-4">
+                {ongoingTrips.map((trip) => (
+                  <TripCard
+                    key={trip.id}
+                    trip={trip}
+                    variant="ongoing"
+                    onAction={() => handleTripAction(trip.id, '')}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {groupBy === 'status' && upcomingTrips.length > 0 && (
+            <section>
+              <h2 className="text-xl font-bold mb-4">Upcoming Trips</h2>
+              <div className="flex flex-col gap-4">
+                {upcomingTrips.map((trip) => (
+                  <TripCard
+                    key={trip.id}
+                    trip={trip}
+                    variant="upcoming"
+                    onAction={() => handleTripAction(trip.id, '')}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {groupBy === 'status' && completedTrips.length > 0 && (
+            <section>
+              <h2 className="text-xl font-bold mb-4">Completed Trips</h2>
+              <div className="flex flex-col gap-4">
+                {completedTrips.map((trip) => (
+                  <TripCard
+                    key={trip.id}
+                    trip={trip}
+                    variant="completed"
+                    onAction={() => handleTripAction(trip.id, '')}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {processedTrips.length === 0 && (
+            <div className="text-center py-20 border-2 border-dashed border-base-300 rounded-3xl p-8">
+              <p className="text-base-content/60 text-lg font-semibold">No trips found matching your criteria.</p>
+              <p className="text-xs text-base-content/40 mt-1">Create a new trip to start planning your journey.</p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
