@@ -1,6 +1,7 @@
 import React from 'react';
 import Button from '@/components/ui/Button';
 import StarRating from '@/components/ui/StarRating';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface ActivityResultCardProps {
   imageUrl: string;
@@ -25,7 +26,7 @@ const ActivityResultCard: React.FC<ActivityResultCardProps> = ({
 }) => {
   return (
     <div className={`flex flex-col sm:flex-row sm:items-center gap-6 p-5 border-b border-base-200 last:border-0 ${className}`}>
-      <img 
+      <ImageWithFallback 
         src={imageUrl} 
         alt={title} 
         className="w-full sm:w-32 h-32 rounded-xl object-cover shrink-0" 
@@ -51,3 +52,4 @@ const ActivityResultCard: React.FC<ActivityResultCardProps> = ({
 };
 
 export default ActivityResultCard;
+

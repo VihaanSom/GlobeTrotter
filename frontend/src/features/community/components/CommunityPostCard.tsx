@@ -2,6 +2,7 @@ import React from 'react';
 import { HeartIcon, ChatCircleIcon, ShareNetworkIcon } from '@phosphor-icons/react';
 import { CommunityPost } from '@/types/ui';
 import Avatar from '@/components/ui/Avatar';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface CommunityPostCardProps {
   post: CommunityPost;
@@ -37,7 +38,7 @@ const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
       {/* Trip Content */}
       <div className="cursor-pointer group" onClick={onViewDetail}>
         <div className="w-full aspect-video rounded-xl overflow-hidden mb-3">
-          <img 
+          <ImageWithFallback 
             src={post.trip.coverImageUrl} 
             alt={post.trip.title} 
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
@@ -73,3 +74,4 @@ const CommunityPostCard: React.FC<CommunityPostCardProps> = ({
 };
 
 export default CommunityPostCard;
+

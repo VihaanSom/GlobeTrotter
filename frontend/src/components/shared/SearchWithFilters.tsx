@@ -1,14 +1,14 @@
 import React from 'react';
 import SearchBar from './SearchBar';
-import FilterToolbar from './FilterToolbar';
+import FilterToolbar, { FilterConfig } from './FilterToolbar';
 
 interface SearchWithFiltersProps {
   searchPlaceholder: string;
   searchValue: string;
   onSearchChange: (value: string) => void;
-  onGroupBy?: () => void;
-  onFilter?: () => void;
-  onSortBy?: () => void;
+  groupBy?: FilterConfig;
+  filter?: FilterConfig;
+  sortBy?: FilterConfig;
   className?: string;
 }
 
@@ -16,9 +16,9 @@ const SearchWithFilters: React.FC<SearchWithFiltersProps> = ({
   searchPlaceholder,
   searchValue,
   onSearchChange,
-  onGroupBy,
-  onFilter,
-  onSortBy,
+  groupBy,
+  filter,
+  sortBy,
   className = '',
 }) => {
   return (
@@ -31,12 +31,9 @@ const SearchWithFilters: React.FC<SearchWithFiltersProps> = ({
         />
       </div>
       <FilterToolbar
-        onGroupBy={onGroupBy}
-        onFilter={onFilter}
-        onSortBy={onSortBy}
-        showGroupBy={!!onGroupBy}
-        showFilter={!!onFilter}
-        showSortBy={!!onSortBy}
+        groupBy={groupBy}
+        filter={filter}
+        sortBy={sortBy}
       />
     </div>
   );

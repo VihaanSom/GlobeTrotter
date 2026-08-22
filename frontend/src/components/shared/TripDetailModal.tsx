@@ -5,6 +5,7 @@ import { XIcon, MapPinIcon, HeartIcon } from '@phosphor-icons/react';
 import { TripDetail, ActivityCategory, ExpenseCategory } from '@/types/models';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface TripDetailModalProps {
   isOpen: boolean;
@@ -44,7 +45,7 @@ const TripDetailModal: React.FC<TripDetailModalProps> = ({
           >
             {/* Cover Image */}
             <div className="relative h-48 w-full shrink-0">
-              <img src={trip.coverImageUrl || ''} alt={trip.title} className="w-full h-full object-cover" />
+              <ImageWithFallback src={trip.coverImageUrl || ''} alt={trip.title} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <button
                 onClick={onClose}
@@ -124,3 +125,4 @@ const TripDetailModal: React.FC<TripDetailModalProps> = ({
 };
 
 export default TripDetailModal;
+

@@ -1,4 +1,5 @@
 import React from 'react';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface ActivitySuggestionCardProps {
   imageUrl: string;
@@ -20,7 +21,7 @@ const ActivitySuggestionCard: React.FC<ActivitySuggestionCardProps> = ({
       onClick={onClick}
       className={`relative overflow-hidden rounded-xl cursor-pointer group aspect-[4/3] ${className}`}
     >
-      <img 
+      <ImageWithFallback 
         src={imageUrl} 
         alt={title} 
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
@@ -41,3 +42,4 @@ const ActivitySuggestionCard: React.FC<ActivitySuggestionCardProps> = ({
 };
 
 export default ActivitySuggestionCard;
+

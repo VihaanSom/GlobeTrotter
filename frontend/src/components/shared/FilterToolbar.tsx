@@ -1,41 +1,50 @@
 import React from 'react';
 
+export interface FilterOption {
+  label: string;
+  value: string;
+}
+
+export interface FilterConfig {
+  options: FilterOption[];
+  value: string;
+  onChange: (val: string) => void;
+  label?: string;
+}
+
 interface FilterToolbarProps {
-  onGroupBy?: () => void;
-  onFilter?: () => void;
-  onSortBy?: () => void;
-  showGroupBy?: boolean;
-  showFilter?: boolean;
-  showSortBy?: boolean;
+  groupBy?: FilterConfig;
+  filter?: FilterConfig;
+  sortBy?: FilterConfig;
   className?: string;
 }
 
 const FilterToolbar: React.FC<FilterToolbarProps> = ({
-  onGroupBy,
-  onFilter,
-  onSortBy,
-  showGroupBy = true,
-  showFilter = true,
-  showSortBy = true,
+  groupBy,
+  filter,
+  sortBy,
   className = '',
 }) => {
+  const renderSelect = (config?: FilterConfig, defaultLabel?: string) => {
+    if (!config) return null;
+    return (
+      <select 
+        className="select select-bordered select-sm rounded-full font-medium"
+        value={config.value}
+        onChange={(e) => config.onChange(e.target.value)}
+      >
+        {config.options.map(opt => (
+          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        ))}
+      </select>
+    );
+  };
+
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      {showGroupBy && (
-        <button onClick={onGroupBy} className="btn btn-outline btn-sm rounded-full font-medium">
-          Group by
-        </button>
-      )}
-      {showFilter && (
-        <button onClick={onFilter} className="btn btn-outline btn-sm rounded-full font-medium">
-          Filter
-        </button>
-      )}
-      {showSortBy && (
-        <button onClick={onSortBy} className="btn btn-outline btn-sm rounded-full font-medium">
-          Sort by
-        </button>
-      )}
+      {renderSelect(groupBy, 'Group by')}
+      {renderSelect(filter, 'Filter')}
+      {renderSelect(sortBy, 'Sort by')}
     </div>
   );
 };

@@ -36,6 +36,16 @@ const Navbar = () => {
             ))}
           </div>
           <ThemeToggle />
+          <button 
+            onClick={() => {
+              localStorage.removeItem('accessToken');
+              localStorage.removeItem('refreshToken');
+              window.location.href = '/login';
+            }}
+            className="btn btn-sm btn-outline btn-error ml-2"
+          >
+            Sign Out
+          </button>
         </div>
       </div>
     </nav>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { UserIcon, CameraIcon } from '@phosphor-icons/react';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface AvatarProps {
   src?: string | null;
@@ -43,7 +44,7 @@ const Avatar: React.FC<AvatarProps> = ({
       <div className={`avatar placeholder ${sizeMap[size]}`}>
         <div className="bg-neutral text-neutral-content rounded-full w-full h-full border-2 border-base-100 flex items-center justify-center overflow-hidden shadow-sm transition-transform group-hover:scale-[1.02]">
           {src ? (
-            <img src={src} alt={alt} className="w-full h-full object-cover" />
+            <ImageWithFallback src={src} alt={alt} className="w-full h-full object-cover" />
           ) : (
             <UserIcon weight="duotone" size={iconSizeMap[size]} />
           )}

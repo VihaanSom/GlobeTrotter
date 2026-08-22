@@ -1,5 +1,6 @@
 import React from 'react';
 import Button from '@/components/ui/Button';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface PreplannedTripCardProps {
   imageUrl: string;
@@ -19,7 +20,7 @@ const PreplannedTripCard: React.FC<PreplannedTripCardProps> = ({
   return (
     <div className={`card bg-base-100 shadow-sm border border-base-200 ${className}`}>
       <figure className="aspect-video w-full rounded-t-xl overflow-hidden m-0">
-        <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+        <ImageWithFallback src={imageUrl} alt={title} className="w-full h-full object-cover" />
       </figure>
       <div className="card-body p-5">
         <h3 className="card-title text-lg leading-tight">{title}</h3>
@@ -31,3 +32,4 @@ const PreplannedTripCard: React.FC<PreplannedTripCardProps> = ({
 };
 
 export default PreplannedTripCard;
+

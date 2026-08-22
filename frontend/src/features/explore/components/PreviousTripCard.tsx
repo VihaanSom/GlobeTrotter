@@ -1,6 +1,7 @@
 import React from 'react';
 import { CalendarBlankIcon } from '@phosphor-icons/react';
 import { TripListItem } from '@/types/models';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 interface PreviousTripCardProps {
   trip: TripListItem;
@@ -17,7 +18,7 @@ const PreviousTripCard: React.FC<PreviousTripCardProps> = ({
     <div 
       className={`flex items-center gap-4 p-4 bg-base-100 border border-base-200 rounded-2xl hover:shadow-sm transition-shadow ${className}`}
     >
-      <img 
+      <ImageWithFallback 
         src={trip.coverImageUrl || ''} 
         alt={trip.title} 
         className="w-16 h-16 rounded-xl object-cover shrink-0 bg-base-200" 
@@ -37,3 +38,4 @@ const PreviousTripCard: React.FC<PreviousTripCardProps> = ({
 };
 
 export default PreviousTripCard;
+

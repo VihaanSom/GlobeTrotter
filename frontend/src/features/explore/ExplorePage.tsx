@@ -13,10 +13,22 @@ const ExplorePage = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   
-  const previousTrips = useMemo(
-    () => mockTrips.filter(t => t.status === TripStatus.COMPLETED),
-    []
-  );
+  const filteredDestinations = useMemo(() => {
+    if (!searchValue.trim()) return mockDestinations;
+    const q = searchValue.toLowerCase();
+    return mockDestinations.filter(d => 
+      d.name.toLowerCase().includes(q) || d.description.toLowerCase().includes(q)
+    );
+  }, [searchValue]);
+
+  const previousTrips = useMemo(() => {
+    let trips = mockTrips.filter(t => t.status === TripStatus.COMPLETED);
+    if (searchValue.trim()) {
+      const q = searchValue.toLowerCase();
+      trips = trips.filter(t => t.title.toLowerCase().includes(q));
+    }
+    return trips;
+  }, [searchValue]);
 
   return (
     <div className="w-full pb-20">
@@ -42,15 +54,19 @@ const ExplorePage = () => {
         <section>
           <h2 className="text-2xl font-bold mb-6">Top Regional Selections</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {mockDestinations.map((dest) => (
-              <DestinationCard 
-                key={dest.name}
-                imageUrl={dest.imageUrl}
-                name={dest.name}
-                description={dest.description}
-                onClick={() => {}}
-              />
-            ))}
+            {filteredDestinations.length > 0 ? (
+              filteredDestinations.map((dest) => (
+                <DestinationCard 
+                  key={dest.name}
+                  imageUrl={dest.imageUrl}
+                  name={dest.name}
+                  description={dest.description}
+                  onClick={() => {}}
+                />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-8 text-base-content/50">No destinations found.</div>
+            )}
           </div>
         </section>
 
@@ -58,13 +74,17 @@ const ExplorePage = () => {
         <section>
           <h2 className="text-2xl font-bold mb-6">Previous Trips</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {previousTrips.map(trip => (
-              <PreviousTripCard 
-                key={trip.id}
-                trip={trip}
-                onClick={() => navigate(`/trips/${trip.id}`)}
-              />
-            ))}
+            {previousTrips.length > 0 ? (
+              previousTrips.map(trip => (
+                <PreviousTripCard 
+                  key={trip.id}
+                  trip={trip}
+                  onClick={() => navigate(`/trips/${trip.id}`)}
+                />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-8 text-base-content/50">No trips found.</div>
+            )}
           </div>
         </section>
 

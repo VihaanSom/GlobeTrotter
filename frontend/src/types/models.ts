@@ -65,6 +65,7 @@ export interface Stop {
   arrivalDate: string;
   departureDate: string;
   sortOrder: number;
+  budget?: number;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
