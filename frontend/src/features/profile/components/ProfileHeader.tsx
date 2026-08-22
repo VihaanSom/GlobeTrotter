@@ -1,50 +1,77 @@
 import React from 'react';
 import Avatar from '@/components/ui/Avatar';
-import { User } from '@/types/models';
+import { User, Role } from '@/types/models';
+import Badge from '@/components/ui/Badge';
+import { EnvelopeIcon, CalendarIcon, ShieldCheckIcon, UserCircleIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 
 interface ProfileHeaderProps {
   user: User;
   onEditProfile: () => void;
+  savedPlacesCount?: number;
   className?: string;
 }
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   user,
   onEditProfile,
+  savedPlacesCount = 0,
   className = '',
 }) => {
+  const memberYear = user.createdAt ? new Date(user.createdAt).getFullYear() : 2026;
+  const isAdmin = user.role === Role.ADMIN;
+
   return (
-    <div className={`flex flex-col md:flex-row md:items-center gap-8 p-8 bg-base-100 border border-base-200 rounded-2xl ${className}`}>
-      <Avatar src={user.avatarUrl} alt={user.firstName} size="xl" />
-      
-      <div className="flex-1">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
-          <h1 className="text-3xl font-bold">{user.firstName} {user.lastName}</h1>
-          <span className="badge badge-primary badge-outline font-semibold">Explorer Tier</span>
+    <div
+      className={`flex flex-col md:flex-row md:items-center gap-6 p-6 sm:p-8 bg-base-100 border border-base-200 rounded-3xl shadow-sm ${className}`}
+    >
+      <div className="relative shrink-0">
+        <Avatar src={user.avatarUrl} alt={user.firstName} size="xl" className="ring-4 ring-primary/10 shadow-md" />
+        <button
+          onClick={onEditProfile}
+          className="absolute -bottom-1 -right-1 btn btn-circle btn-primary btn-xs shadow-md"
+          title="Change profile avatar"
+        >
+          <PencilSimpleIcon size={12} weight="bold" />
+        </button>
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap items-center gap-3 mb-2">
+          <h1 className="text-2xl sm:text-3xl font-black text-base-content tracking-tight truncate">
+            {user.firstName} {user.lastName}
+          </h1>
+          {isAdmin ? (
+            <Badge variant="warning" className="gap-1 font-bold">
+              <ShieldCheckIcon size={14} weight="fill" /> Admin
+            </Badge>
+          ) : (
+            <Badge variant="primary" className="gap-1 font-semibold">
+              <UserCircleIcon size={14} weight="fill" /> Explorer
+            </Badge>
+          )}
         </div>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm text-base-content/70">
-          <div>
-            <span className="block text-xs uppercase font-bold text-base-content/40 tracking-wider mb-1">Email</span>
-            {user.email}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm text-base-content/70 mt-3">
+          <div className="flex items-center gap-2">
+            <EnvelopeIcon size={16} className="text-primary shrink-0" />
+            <span className="truncate">{user.email}</span>
           </div>
-          <div>
-            <span className="block text-xs uppercase font-bold text-base-content/40 tracking-wider mb-1">Phone</span>
-            +1 234 567 8900
+          <div className="flex items-center gap-2">
+            <CalendarIcon size={16} className="text-primary shrink-0" />
+            <span>Member since {memberYear}</span>
           </div>
-          <div>
-            <span className="block text-xs uppercase font-bold text-base-content/40 tracking-wider mb-1">Location</span>
-            San Francisco, CA
-          </div>
-          <div>
-            <span className="block text-xs uppercase font-bold text-base-content/40 tracking-wider mb-1">Member Since</span>
-            {new Date(user.createdAt).getFullYear()}
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-primary">{savedPlacesCount}</span>
+            <span>Saved Destinations</span>
           </div>
         </div>
       </div>
-      
-      <div className="shrink-0">
-        <button onClick={onEditProfile} className="btn btn-outline rounded-full w-full sm:w-auto">
+
+      <div className="shrink-0 flex gap-2">
+        <button
+          onClick={onEditProfile}
+          className="btn btn-primary btn-outline rounded-full w-full sm:w-auto px-6"
+        >
           Edit Profile
         </button>
       </div>

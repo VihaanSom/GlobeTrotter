@@ -3,20 +3,49 @@
   themes: cupcake --default, black --prefersdark;
 }
 
-/* ——— Primary color override: #00796C for both themes ——— */
-[data-theme="cupcake"] {
+/* ——— Consistent Rounded Corners & Primary Colors across Light and Dark Themes ——— */
+:root,
+[data-theme="cupcake"],
+[data-theme="black"] {
   --color-primary: #00796C;
   --color-primary-content: #ffffff;
+  --radius-box: 1.5rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 1rem;
+  --rounded-box: 1.5rem;
+  --rounded-btn: 9999px;
+  --rounded-badge: 9999px;
 }
 
 [data-theme="black"] {
   --color-primary: #00796C;
   --color-primary-content: #ffffff;
+  --radius-box: 1.5rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 1rem;
+  --rounded-box: 1.5rem;
+  --rounded-btn: 9999px;
+  --rounded-badge: 9999px;
 }
-/* ——— Global: Pill-shaped buttons ——— */
+
+/* ——— Global: Pill-shaped buttons & Rounded Components ——— */
 @layer base {
   .btn {
     border-radius: 9999px !important;
+  }
+  .card {
+    border-radius: 1.5rem !important;
+  }
+  .collapse {
+    border-radius: 1.25rem !important;
+  }
+  .modal-box {
+    border-radius: 1.5rem !important;
+  }
+  .input,
+  .select,
+  .textarea {
+    border-radius: 0.75rem !important;
   }
 }
 
@@ -37,4 +66,60 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* Custom Squircle Loading Keyframes (No Logo, Pure Morphing Geometry) */
+@keyframes squircle-spin {
+  0% {
+    transform: rotate(0deg) scale(0.95);
+    border-radius: 35% 65% 65% 35% / 35% 35% 65% 65%;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+  }
+  100% {
+    transform: rotate(360deg) scale(0.95);
+    border-radius: 35% 65% 65% 35% / 35% 35% 65% 65%;
+  }
+}
+
+@keyframes squircle-spin-reverse {
+  0% {
+    transform: rotate(360deg) scale(1.05);
+    border-radius: 65% 35% 35% 65% / 65% 65% 35% 35%;
+  }
+  50% {
+    transform: rotate(180deg) scale(0.92);
+    border-radius: 40% 60% 40% 60% / 60% 40% 60% 40%;
+  }
+  100% {
+    transform: rotate(0deg) scale(1.05);
+    border-radius: 65% 35% 35% 65% / 65% 65% 35% 35%;
+  }
+}
+
+@keyframes squircle-pulse {
+  0%, 100% {
+    transform: scale(0.88);
+    opacity: 0.85;
+    border-radius: 30%;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+    border-radius: 45%;
+  }
+}
+
+.animate-squircle-spin {
+  animation: squircle-spin 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-squircle-reverse {
+  animation: squircle-spin-reverse 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-squircle-pulse {
+  animation: squircle-pulse 1.6s ease-in-out infinite;
 }
