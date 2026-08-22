@@ -27,20 +27,9 @@ export class StopsService {
       throw new AppError("Stop dates must be within trip date range", 400);
     }
 
-    // Invariant: Non-overlapping stops check
     const existingStops = await prisma.stop.findMany({
       where: { tripId },
     });
-
-    const hasOverlap = existingStops.some((s) => {
-      const sArrival = s.arrivalDate.getTime();
-      const sDeparture = s.departureDate.getTime();
-      return arrivalTime < sDeparture && departureTime > sArrival;
-    });
-
-    if (hasOverlap) {
-      throw new AppError("Stop dates overlap with an existing stop", 400);
-    }
 
     const place = await placesService.getOrFetchPlaceByGoogleId(
       input.googlePlaceId
@@ -60,6 +49,7 @@ export class StopsService {
         arrivalDate: new Date(input.arrivalDate),
         departureDate: new Date(input.departureDate),
         sortOrder,
+        budget: input.budget ?? null,
         notes: input.notes ?? null,
       },
       include: {
@@ -133,23 +123,6 @@ export class StopsService {
       throw new AppError("Stop dates must be within trip date range", 400);
     }
 
-    const otherStops = await prisma.stop.findMany({
-      where: {
-        tripId: existingStop.tripId,
-        id: { not: stopId },
-      },
-    });
-
-    const hasOverlap = otherStops.some((s) => {
-      const sArrival = s.arrivalDate.getTime();
-      const sDeparture = s.departureDate.getTime();
-      return arrivalTime < sDeparture && departureTime > sArrival;
-    });
-
-    if (hasOverlap) {
-      throw new AppError("Stop dates overlap with an existing stop", 400);
-    }
-
     const updated = await prisma.stop.update({
       where: { id: stopId },
       data: {
@@ -157,6 +130,7 @@ export class StopsService {
         ...(input.departureDate !== undefined && {
           departureDate: targetDeparture,
         }),
+        ...(input.budget !== undefined && { budget: input.budget }),
         ...(input.notes !== undefined && { notes: input.notes }),
       },
       include: {
