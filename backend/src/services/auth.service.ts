@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma";
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from "../lib/jwt";
+import { resolveImageUrl } from "../lib/image-upload";
 import { AppError } from "../middleware/error-handler.middleware";
 import { SignupInput, LoginInput, RefreshInput } from "../schemas/auth.schema";
 
@@ -16,6 +17,9 @@ export class AuthService {
       throw new AppError("Email already exists", 409);
     }
 
+    // Preset URLs are stored as-is; base64 uploads are pushed to FreeImage.Host
+    const avatarUrl = await resolveImageUrl(input.avatarUrl, "avatar");
+
     const passwordHash = await bcrypt.hash(input.password, 12);
 
     const user = await prisma.user.create({
@@ -24,6 +28,7 @@ export class AuthService {
         passwordHash,
         firstName: input.firstName.trim(),
         lastName: input.lastName.trim(),
+        ...(avatarUrl !== null && { avatarUrl }),
       },
       select: {
         id: true,
@@ -120,6 +125,27 @@ export class AuthService {
       accessToken,
       refreshToken,
     };
+  }
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
+
+    const isValidPassword = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isValidPassword) {
+      throw new AppError("Current password is incorrect", 401);
+    }
+
+    const newPasswordHash = await bcrypt.hash(newPassword, 12);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: newPasswordHash },
+    });
   }
 }
 

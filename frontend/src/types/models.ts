@@ -101,6 +101,10 @@ export interface Expense {
   date: string;
   createdAt: string;
   updatedAt: string;
+  stop?: {
+    id?: string;
+    place?: Pick<Place, 'name' | 'country'>;
+  } | null;
 }
 
 export interface TripShare {

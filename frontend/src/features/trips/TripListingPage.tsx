@@ -8,7 +8,7 @@ import Skeleton from '@/components/ui/Skeleton';
 import Button from '@/components/ui/Button';
 import { TrashIcon } from '@phosphor-icons/react';
 
-const TripListingPage = () => {
+export const TripListingPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   const [groupBy, setGroupBy] = useState('status');
@@ -52,12 +52,12 @@ const TripListingPage = () => {
     // Filter by search
     if (searchValue.trim()) {
       const q = searchValue.toLowerCase();
-      result = result.filter(t => t.title.toLowerCase().includes(q));
+      result = result.filter((t) => t.title.toLowerCase().includes(q));
     }
 
     // Filter by status
     if (filterBy !== 'all') {
-      result = result.filter(t => t.status === filterBy);
+      result = result.filter((t) => t.status === filterBy);
     }
 
     // Sort
@@ -87,9 +87,10 @@ const TripListingPage = () => {
     const upcoming: TripListItem[] = [];
     const completed: TripListItem[] = [];
     
+
     for (const t of processedTrips) {
-      if (t.status === TripStatus.ACTIVE)     ongoing.push(t);
-      else if (t.status === TripStatus.PLANNED)   upcoming.push(t);
+      if (t.status === TripStatus.ACTIVE) ongoing.push(t);
+      else if (t.status === TripStatus.PLANNED) upcoming.push(t);
       else if (t.status === TripStatus.COMPLETED) completed.push(t);
       else upcoming.push(t); // Drafts go to upcoming
     }
@@ -124,36 +125,36 @@ const TripListingPage = () => {
         <p className="text-base-content/60">Manage your planned and completed itineraries.</p>
       </div>
 
-      <SearchWithFilters 
+      <SearchWithFilters
         searchPlaceholder="Search your planned or previous itineraries..."
         searchValue={searchValue}
         onSearchChange={setSearchValue}
         groupBy={{
           options: [
             { label: 'Group by: Status', value: 'status' },
-            { label: 'Group by: None', value: 'none' }
+            { label: 'Group by: None', value: 'none' },
           ],
           value: groupBy,
-          onChange: setGroupBy
+          onChange: setGroupBy,
         }}
         filter={{
           options: [
             { label: 'Filter: All Trips', value: 'all' },
             { label: 'Status: Active', value: TripStatus.ACTIVE },
             { label: 'Status: Planned', value: TripStatus.PLANNED },
-            { label: 'Status: Completed', value: TripStatus.COMPLETED }
+            { label: 'Status: Completed', value: TripStatus.COMPLETED },
           ],
           value: filterBy,
-          onChange: setFilterBy
+          onChange: setFilterBy,
         }}
         sortBy={{
           options: [
             { label: 'Sort by: Date (Newest)', value: 'date-desc' },
             { label: 'Sort by: Date (Oldest)', value: 'date-asc' },
-            { label: 'Sort by: Title (A-Z)', value: 'title-asc' }
+            { label: 'Sort by: Title (A-Z)', value: 'title-asc' },
           ],
           value: sortBy,
-          onChange: setSortBy
+          onChange: setSortBy,
         }}
       />
 

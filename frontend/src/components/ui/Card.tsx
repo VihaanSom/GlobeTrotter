@@ -22,7 +22,7 @@ const Card: React.FC<CardProps> = ({
 
   return (
     <div
-      className={`card bg-base-100 shadow-sm border border-base-200 ${
+      className={`card bg-base-100 shadow-sm border border-base-200 rounded-3xl overflow-hidden ${
         hover ? 'hover:shadow-md transition-shadow' : ''
       } ${paddingMap[padding]} ${className}`}
     >

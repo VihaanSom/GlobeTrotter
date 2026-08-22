@@ -37,6 +37,19 @@ export class AuthController {
       next(error);
     }
   }
+  async changePassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.user!.id;
+      const { currentPassword, newPassword } = req.body;
+      await authService.changePassword(userId, currentPassword, newPassword);
+      res.status(200).json({
+        success: true,
+        data: { message: "Password changed successfully" },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const authController = new AuthController();
